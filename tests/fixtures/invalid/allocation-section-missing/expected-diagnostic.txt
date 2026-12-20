@@ -1,0 +1,1 @@
+[allocation] required 'allocation' (table_row(under Allocation)) is missing

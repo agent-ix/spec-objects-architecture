@@ -1,0 +1,1 @@
+[queue] required 'message_schema' (code_block(json under Message Format)) is missing

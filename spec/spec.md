@@ -3,7 +3,7 @@ type: master-requirements
 name: spec-objects-architecture
 org: agent-ix
 component_type: filament-module
-implementation_language: python
+implementation_language: typespec
 tags:
   - filament
   - spec-objects
@@ -124,11 +124,12 @@ share one authoritative definition of what the module activates against
 
 ### System Description
 
-`spec-objects-architecture` is a Python package that publishes a Filament
-Module manifest declaring fourteen tier-2 ObjectTypes for technical architecture
-modelling. The manifest is activated against `filament-core-service` over its
-HTTP API, which registers the declared archetypes, object types, grammars, and
-artifact types.
+`spec-objects-architecture` is a data-only npm package that publishes a
+Filament Module: a manifest declaring the tier-2 ObjectTypes for technical
+architecture modelling, the JSON Schemas emitted from TypeSpec on
+`@agent-ix/semantic-core`, and skeletons. It ships no runtime code. The
+manifest is activated against `filament-core-service` over its HTTP API, which
+registers the declared archetypes, object types, grammars, and artifact types.
 
 ### Intended Users
 
@@ -153,7 +154,7 @@ human-assigned software safety class, assigner and rationale on a part as frontm
 activation and Quoin-install boundaries; the third external boundary, the
 Quire engine (loader, extraction, record surface), has no IT artifact of its
 own — the FR-003, FR-005 and FR-006 test harness is this module's Quire
-contract test, and the wheel version is pinned once in FR-005 Inputs.
+contract test, and the Quire CLI version is pinned once in FR-005 Inputs.
 
 ## References
 

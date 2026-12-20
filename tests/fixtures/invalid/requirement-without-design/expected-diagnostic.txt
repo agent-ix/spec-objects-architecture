@@ -1,0 +1,2 @@
+nothing reaches 'FR-009' by 'realizes_requirement' from any part/connection/ADR — declared by 'fr-has-design-element'
+[requirement-without-design]

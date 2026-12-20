@@ -1,0 +1,2 @@
+semantic.invalid-model-cell
+operation `delete_artifact` is declared by no `### <name>` under `## Operations`

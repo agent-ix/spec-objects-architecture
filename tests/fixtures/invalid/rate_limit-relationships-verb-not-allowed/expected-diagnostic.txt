@@ -1,0 +1,2 @@
+semantic.invalid-model-cell
+verb `references` is not in the allowed_links of object type rate_limit

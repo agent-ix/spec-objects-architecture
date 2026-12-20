@@ -1,0 +1,4 @@
+edge type 'segregates_for_requirement' on 'order_schema'
+[disallowed-edge-type]
+nothing reaches 'FR-007' by 'segregates_for_requirement'
+[fr-without-segregation]

@@ -1,0 +1,2 @@
+[data_sink] frontmatter: "processor_agreement" is a required property
+[data_sink] required 'processorAgreement' (frontmatter_field(processor_agreement)) is missing

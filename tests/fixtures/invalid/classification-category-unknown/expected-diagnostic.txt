@@ -1,0 +1,2 @@
+"medical" is not one of "health", "personal" or "financial" (at regulated_categories.0)
+semantic.record-invalid: declaration record fails the resolved data schema at regulatedCategories[0]

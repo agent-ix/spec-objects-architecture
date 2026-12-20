@@ -1,0 +1,2 @@
+'NFR-002' states software_safety_class 'class-1', below software_safety_class 'class-2' stated by 'pump_controller' reached through 'failover_on_controller'
+[class-below-part]

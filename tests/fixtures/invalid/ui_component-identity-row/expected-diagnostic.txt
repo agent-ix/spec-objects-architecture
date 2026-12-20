@@ -1,0 +1,2 @@
+semantic.record-invalid: declaration record fails the resolved data schema at fields
+"identity":true,"name":"row_id"

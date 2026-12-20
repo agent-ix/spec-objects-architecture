@@ -1,0 +1,3 @@
+edge type 'realizes_requirement' on 'order_schema'
+[disallowed-edge-type]
+nothing reaches 'FR-009' by 'realizes_requirement' from any part/connection/ADR

@@ -1,0 +1,1 @@
+[interface] required 'contract_yaml' (code_block(yaml under Contract)) is missing

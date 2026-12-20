@@ -1,0 +1,2 @@
+semantic.feature-not-extractable
+the section is not of the form of record key `thresholds`

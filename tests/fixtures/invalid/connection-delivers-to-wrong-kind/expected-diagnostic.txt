@@ -1,0 +1,2 @@
+authored edge 'delivers_to' from 'CONN-DELIVERS'
+whose target type 'part', object 'part' does not satisfy the forward target list ["data_sink"]

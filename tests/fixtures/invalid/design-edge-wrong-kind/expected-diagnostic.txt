@@ -1,0 +1,2 @@
+authored edge 'realizes_requirement' from 'identity_service'
+whose target type 'part', object 'part' does not satisfy the forward target list

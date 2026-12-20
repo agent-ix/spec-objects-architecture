@@ -1,0 +1,2 @@
+[part] frontmatter: "software_safety_class_rationale" is a required property
+semantic.record-invalid: declaration record fails the resolved data schema at softwareSafetyClassRationale

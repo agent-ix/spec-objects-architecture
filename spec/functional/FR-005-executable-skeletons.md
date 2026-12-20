@@ -33,12 +33,13 @@ refuse.
   [FR-007](./FR-007-systems-model-kinds.md)) and the
   alternate-form skeletons `skeletons/data_schema.sysml.md`,
   `skeletons/queue.sysml.md`, `skeletons/ui_component.sysml.md`.
-- Negative fixtures `tests/fixtures/negative/<type>-<case>.md`, each with
-  frontmatter `expect:` naming the diagnostic code or reason the fixture must
-  produce.
-- The Quire wheel, exposing `extract_semantic`,
-  `validate_document`, and `Registry`, declared as a dev dependency resolved
-  from `internal-pypi` (see Behavior).
+- The fixture corpus `tests/fixtures/`: `valid/` holds every table skeleton
+  (the four clause-bearing ones with their clauses as checked `filament`
+  clauses) plus synthetic positive documents; each `invalid/<case>/` holds the
+  documents it changes or adds and an `expected-diagnostic.txt` naming the
+  diagnostics they must raise.
+- The Quire CLI 0.57.0 and the upstream modules the corpus loads, pinned in
+  `tools/package.json` (see Behavior).
 
 ## Outputs
 
@@ -64,9 +65,9 @@ refuse.
 - Every skeleton SHALL keep every H2 heading whose manifest locator is `required: true` for its type (`## Endpoint`, `## Schema`, `## Message Format`, `## Inputs`, `## Props`, `## Contract`, `## Layout`, `## Thresholds`).
 - No skeleton SHALL carry an H2 heading the manifest does not assert.
 - Where a typed section and a kernel section describe the same declarations (the `data_schema` `## Schema` fence and its `## Properties` table; the `queue` `## Message Format` fence and its table; the `interface` `## Contract` YAML and its `## Operations`; the `ui_component` `## Props` prose and its table), the typed section SHALL be the authority and the kernel section a derived, human-facing view; [FR-006](./FR-006-architecture-lowerings.md) fixes the agreement each pair holds.
-- Each negative fixture SHALL fail `validate_document` with an error whose message carries the fixture's `expect:` code, covering at least: an api endpoint whose only operation declares no return (`semantic.record-invalid`), a data schema declaring operations (`semantic.record-invalid`), a queue without an identity row (`semantic.record-invalid`), an action declaring two operations (`semantic.record-invalid`), a ui component with an identity row (`semantic.record-invalid`), an external contract whose operations carry no `Post:` (`semantic.record-invalid`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
-- The module SHALL declare `quire` in `pyproject.toml` as a dev dependency pinned to the `internal-pypi` source, so `poetry install` provisions the engine and no lookup falls through to public PyPI, where `quire` names an unrelated package.
-- If the installed Quire wheel is absent or lacks `extract_semantic`, then every semantic test SHALL fail — not skip — with a message naming the missing function and `poetry install`, so that no matrix row can pass or be reported green without the engine under test.
+- Each negative case under `tests/fixtures/invalid/` SHALL fail `quire validate --okf --strict` over the valid corpus with a finding, on one of the case's own files, that carries each diagnostic its `expected-diagnostic.txt` names, covering at least: an api endpoint whose only operation declares no return (`semantic.record-invalid`), a data schema declaring operations (`semantic.record-invalid`), a queue without an identity row (`semantic.record-invalid`), an action declaring two operations (`semantic.record-invalid`), a ui component with an identity row (`semantic.record-invalid`), an external contract whose operations carry no `Post:` (`semantic.record-invalid`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
+- The module SHALL pin the Quire CLI (`@agent-ix/quire-cli`) and every upstream module the corpus loads to exact versions in `tools/package.json`, installed from public npm by `make modules`; the test tools are never part of the npm package.
+- If the Quire CLI is absent, then every test SHALL fail — not skip — with a message naming `make modules`, so that no matrix row can pass or be reported green without the engine under test.
 - Only a criterion this specification names as blocked SHALL be exempt from the previous rule, as an explicit expected failure naming the blocking issue. Today that is the record validation of a legacy-form artifact declaring `object:` (`agent-ix/quire-rs#391`, beside NFR-001-AC-2) and the naming half of FR-003-AC-6 (`agent-ix/quire-rs#221`, `agent-ix/quire-rs#394`).
 
 ## Constraints
@@ -81,16 +82,16 @@ refuse.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-005-AC-1 | Every skeleton file (ten types plus three alternates) passes `validate_document` against this module with `is_valid` true and no `semantic.record-invalid` error. | Test |
+| FR-005-AC-1 | Every skeleton file validates with `quire validate` against this module and the upstream modules with no error, and the valid corpus, which holds each table skeleton, passes `quire validate --okf --strict` with no finding. | Test |
 | FR-005-AC-2 | For `data_schema`, `queue`, and `ui_component`, the table and `sysml` skeletons extract to identical normalized `fields` with `fieldsForm` `table` and `fence` respectively. | Test |
-| FR-005-AC-3 | Under a bundle index built from the skeleton frontmatter, every skeleton extracts with zero `error` diagnostics and zero `semantic.unresolved-type` findings, and every non-kernel `type.target` starts with `ix://agent-ix/spec-objects-architecture/type/`. | Test |
+| FR-005-AC-3 | Within the valid corpus, every skeleton extracts with no diagnostic, and every non-kernel `type.target` starts with `ix://<corpus member>/type/`. | Test |
 | FR-005-AC-4 | Each skeleton's `availability` states match its type: `fields` `available` for `data_schema`, `queue`, and `ui_component`; `operations` `available` for `api_endpoint`, `action`, `interface`, `external_contract`, and `extension_point`; `clauses` `available` for `external_contract`, `extension_point`, `binary_format`, and `rate_limit`; `not_applicable` for every other kind. | Test |
-| FR-005-AC-5 | Every negative fixture fails validation with an error message containing its `expect:` code, and at least the cases listed in Behavior are present. | Test |
+| FR-005-AC-5 | Every negative case fails strict corpus validation with each diagnostic its `expected-diagnostic.txt` names, and at least the cases listed in Behavior are present. | Test |
 | FR-005-AC-6 | Every skeleton's H2 set equals a subset of the headings the manifest asserts for its type and includes every `required: true` heading. | Test |
 | FR-005-AC-7 | The skeleton for each of the ten types has no placeholder token and every asserted section body is non-empty. | Test |
 | FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type`. | Test |
 | FR-005-AC-9 | The `action` skeleton extracts exactly one operation, the `api_endpoint` skeleton at least one operation carrying `returns`, and the `external_contract` skeleton at least one operation carrying a non-empty `post`. | Test |
-| FR-005-AC-10 | The bundle index the module builds holds ten entries, one per declaration id; an index built one entry per file raises no `semantic.ambiguous-type` for a declaration against itself (the engine collapses entries that share an id, `agent-ix/quire-rs#398`). | Test |
+| FR-005-AC-10 | Retired (2026-12-20): the module no longer builds a bundle index; Quire builds one from the fixture corpus, one entry per declaration id. | Inspection |
 
 ## Dependencies
 

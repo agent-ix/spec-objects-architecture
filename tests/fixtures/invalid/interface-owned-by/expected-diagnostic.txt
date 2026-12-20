@@ -1,0 +1,1 @@
+edge type 'owned_by' on 'batch_scoring_engine' (target 'search_service') is not in the resolved allowed_links vocabulary [disallowed-edge-type]

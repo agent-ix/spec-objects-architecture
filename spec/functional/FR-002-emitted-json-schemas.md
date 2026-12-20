@@ -51,7 +51,6 @@ fails the build.
 - If any emitted file differs from the committed output, a committed file under `spec_objects_architecture/schemas/` is stale (it has no emitted counterpart in this run), then the check SHALL exit non-zero naming each such file.
 - If nothing differs, then the check SHALL exit zero.
 - The generator SHALL write files under `spec_objects_architecture/schemas/` only.
-- The Python package SHALL include `spec_objects_architecture/schemas/*.json` in the wheel and sdist.
 - The repository SHALL mark `*.json` and `*.tsp` as `eol=lf` in `.gitattributes`.
 - `scripts/stage-npm.mjs` SHALL copy `schemas/` beside `manifest.yaml` at pack time, so the npm tarball ships the schemas the manifest references.
 - `scripts/stage-npm.mjs --clean` SHALL run from `postpack` and remove the staged copies again, because a `manifest.yaml` left at the repository root makes every Filament tool discover the root as a second module and stop merging the installed module set.
@@ -76,7 +75,7 @@ fails the build.
 | FR-002-AC-2 | Every shipped schema declares the 2020-12 `$schema` and the `$id` `https://schemas.agent-ix.org/agent-ix/spec-objects-architecture/<Model>.json` matching its file name. | Test |
 | FR-002-AC-3 | Every `$ref` across the shipped schemas resolves to a shipped sibling or to the declared semantic-core base; a `$ref` to any other host is absent. | Test |
 | FR-002-AC-4 | `make schemas-check` on the committed tree exits zero; after one byte of any shipped schema is changed, it exits non-zero naming that file. | Test |
-| FR-002-AC-6 | The wheel built by `make build` contains `spec_objects_architecture/schemas/<Model>.json` for every emitted model. | Test |
+| FR-002-AC-6 | Retired (2026-12-20): the Python wheel and sdist were removed with the module's Python tooling; the npm package is the only distribution (FR-002-AC-7). | Inspection |
 | FR-002-AC-7 | The npm tarball produced by `npm pack` contains `manifest.yaml` and a sibling `schemas/<Model>.json` for every exported object type, so a manifest-relative `schema:` path resolves inside the tarball. | Test |
 | FR-002-AC-9 | `make schemas-check` on a committed tree carrying an extra `spec_objects_architecture/schemas/Stale.json` with no emitted counterpart exits non-zero naming that file, and writes nothing. | Test |
 | FR-002-AC-10 | The generator refuses an unrecognised argument rather than treating it as a write run; `npm pack` leaves no staged payload at the repository root. | Test |

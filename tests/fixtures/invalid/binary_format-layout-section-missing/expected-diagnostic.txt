@@ -1,0 +1,1 @@
+[binary_format] required 'layout_yaml' (code_block(yaml under Layout)) is missing

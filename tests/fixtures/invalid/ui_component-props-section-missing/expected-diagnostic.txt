@@ -1,0 +1,1 @@
+[ui_component] required 'props' (section_body(Props)) is missing

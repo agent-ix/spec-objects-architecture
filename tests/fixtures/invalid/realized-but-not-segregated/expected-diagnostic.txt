@@ -1,0 +1,2 @@
+nothing reaches 'FR-006' by 'segregates_for_requirement' from any part/connection/ADR
+[fr-without-segregation]

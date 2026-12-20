@@ -1,0 +1,2 @@
+semantic.invalid-model-cell
+is no typed relation key of object type queue, whose data schema declares no `relations`

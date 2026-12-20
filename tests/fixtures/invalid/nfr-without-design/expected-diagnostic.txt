@@ -1,0 +1,2 @@
+nothing reaches 'NFR-009' by 'realizes_requirement' from any part/connection/ADR — declared by 'nfr-has-design-element'
+[nfr-without-design]

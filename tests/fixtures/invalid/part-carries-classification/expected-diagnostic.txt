@@ -1,0 +1,1 @@
+edge type 'carries' on 'query_planner' (target 'CLASS-PHI') is not in the resolved allowed_links vocabulary [disallowed-edge-type]

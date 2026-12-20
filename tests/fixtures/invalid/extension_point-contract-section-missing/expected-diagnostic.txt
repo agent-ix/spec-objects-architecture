@@ -1,0 +1,1 @@
+[extension_point] required 'contract' (section_body(Contract)) is missing

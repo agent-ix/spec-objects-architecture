@@ -1,0 +1,2 @@
+[part] frontmatter: "" is shorter than 1 character (at software_safety_class)
+semantic.record-invalid: declaration record fails the resolved data schema at softwareSafetyClass

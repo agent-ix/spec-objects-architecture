@@ -1,0 +1,2 @@
+semantic.invalid-model-cell
+a threshold needs the response `Status` when its limit is exceeded
