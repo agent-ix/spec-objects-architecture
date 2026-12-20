@@ -1,0 +1,2 @@
+[trust_boundary] frontmatter: "trust_level" is a required property
+[trust_boundary] required 'trust_level' (frontmatter_field(trust_level)) is missing

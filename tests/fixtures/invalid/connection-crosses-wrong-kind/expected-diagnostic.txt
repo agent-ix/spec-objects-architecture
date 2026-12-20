@@ -1,0 +1,2 @@
+authored edge 'crosses' from 'bare_link'
+whose target type 'asset', object 'asset' does not satisfy the forward target list ["trust_boundary"]

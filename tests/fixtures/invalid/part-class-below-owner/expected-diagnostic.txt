@@ -1,0 +1,2 @@
+'pump_monitor' states software_safety_class 'class-1', below software_safety_class 'class-2' stated by 'pump_controller'
+[class-below-owner]

@@ -1,0 +1,3 @@
+authored edge 'carries' from 'bare_link'
+whose target type 'part', object 'part' does not satisfy the forward target list ["data_classification"]
+[target-kind-mismatch]

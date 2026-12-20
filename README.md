@@ -80,26 +80,56 @@ quire extract spec/upload-artifact.md --module ./spec_objects_architecture
 
 See [quire-cli#usage-instructions](https://github.com/agent-ix/quire-cli#usage-instructions) for details.
 
+## Contract assets
+
+- `typespec/main.tsp` is the only definition of the types: each declaration
+  record, its fields, operations, clauses, systems models and typed record
+  keys. It builds on `@agent-ix/semantic-core` and never redeclares its
+  grammar items.
+- `spec_objects_architecture/schemas/` holds the JSON Schemas the official
+  `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
+  them by hand; `make schemas-check` fails when they drift from the source.
+- `spec_objects_architecture/manifest.yaml` is written by hand: the semantic
+  block, the fifteen exported object types, the edge types, roles, required
+  and design relations, construct declarations and Markdown extraction
+  locators.
+- `spec_objects_architecture/skeletons/` contains one starter Markdown
+  artifact per exported type, plus a `<type>.sysml.md` alternate Properties
+  form for `data_schema`, `queue` and `ui_component`.
+
 ## Development
 
-- **Library name:** `spec_objects_architecture` (flat layout, package at repo root)
-- **Language / tooling:** Python 3.13+, [Poetry](https://python-poetry.org/), GitHub Actions CI
-- **Versioning:** dynamic, Git-tag-based
-- **Publishing:** Google Artifact Registry (PyPI-compatible) via `twine upload -r internal-pypi` in CI on `tag v*.*.*`
+The tooling is the official TypeSpec compiler for the types and Rust for the
+tests. There is no Python.
 
-Common Makefile targets:
+```bash
+make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
+make schemas        # emit spec_objects_architecture/schemas/ from typespec/main.tsp
+make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make test           # cargo test: strict Quire validation of tests/fixtures
+make lint           # schemas-check, cargo fmt --check, clippy
+make pack           # npm pack --dry-run
+```
 
-| Target | Description |
-|:-------|:------------|
-| `install` | Install dependencies in Poetry venv |
-| `test` | Run tests (pytest) |
-| `lint` | Run linting (Ruff + Black check) |
-| `format` | Auto-format code (Ruff + Black) |
-| `build` | Build wheel and sdist under `dist/` |
-| `update-lock` | Update `poetry.lock` |
-| `update-packages` | Update all dependencies |
-| `add-package p=<name>` | Add a runtime dependency |
-| `add-dev-package p=<name>` | Add a dev dependency |
-| `use-local p=<name>` | Switch a dep to local `pypi.ix` |
-| `use-upstream p=<name>` | Switch a dep back to upstream |
-| `local-publish` | Build and publish to local PyPI (`pypi.ix`) |
+`cargo test` runs five suites over `tests/fixtures/`. `corpus` validates the
+synthetic corpus in `valid/` (one member, `example-org/example-kb`) with
+`quire validate --okf --strict` and expects no findings; each case in
+`invalid/<case>/` replaces or adds a few of those files and must raise every
+diagnostic its `expected-diagnostic.txt` names. `skeletons` checks that every
+exported type ships a skeleton, that each validates alone and in the corpus,
+and that each `<type>.sysml.md` validates in place of its table form.
+`records` checks what `quire extract --semantic` reads from the valid corpus.
+`relations` checks what `quire relations --json` reports for the design,
+segregation, data-flow and delivery relations, and the opt-in checks a
+`--severity` override enables. `manifest` checks that an edited manifest copy
+with an unknown `semantic` key is refused at load and that an interface's
+`specializes` relationship needs the `generalization` mapping. The upstream modules the corpus loads
+(spec-artifacts-iso, spec-artifacts-process, spec-objects-business,
+spec-objects-safety, spec-objects-security) and the Quire CLI are pinned in
+`tools/package.json`. The Cargo package is test-only: it is never published
+and is not in the npm package.
+
+To add a rule, add the document to `valid/` if it needs one, then one
+`invalid/<case>/` holding only the changed file and the diagnostic it must
+raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
+dispatched manually.

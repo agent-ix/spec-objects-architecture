@@ -1,0 +1,2 @@
+'pump_logger' states software_safety_class 'Class-1', which is not in the carried vocabulary
+[undeclared-class-value]

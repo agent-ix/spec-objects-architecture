@@ -1,0 +1,1 @@
+[action] required 'title' (frontmatter_field(title)) is missing

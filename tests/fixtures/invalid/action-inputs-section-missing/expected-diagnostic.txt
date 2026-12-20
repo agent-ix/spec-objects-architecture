@@ -1,0 +1,1 @@
+[action] required 'inputs' (section_body(Inputs)) is missing

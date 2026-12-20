@@ -1,0 +1,1 @@
+[external_contract] required 'contract' (section_body(Contract)) is missing

@@ -1,0 +1,1 @@
+semantic.invalid-type-token: type token "Object Store Location" is not an Identifier

@@ -1,0 +1,2 @@
+nothing reaches 'NFR-009' by 'segregates_for_requirement' from any part/connection/ADR — declared by 'nfr-has-segregation'
+[nfr-without-segregation]

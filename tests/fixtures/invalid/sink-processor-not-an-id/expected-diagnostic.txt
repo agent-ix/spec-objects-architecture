@@ -1,0 +1,2 @@
+[data_sink] frontmatter: "bad id" does not match
+(at processor)

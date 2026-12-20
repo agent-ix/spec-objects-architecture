@@ -1,0 +1,1 @@
+[data_sink] frontmatter: "   " does not match ".*\S.*" (at purpose.0)
