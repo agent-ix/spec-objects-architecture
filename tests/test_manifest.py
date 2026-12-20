@@ -1,4 +1,4 @@
-"""Auto-generated test: manifest loads + object_types are well-formed."""
+"""Check that the manifest, object types, and lexicon load as written."""
 
 from __future__ import annotations
 
@@ -17,6 +17,25 @@ def test_manifest_loads() -> None:
     assert manifest["name"] == "spec-objects-architecture"
     assert manifest["version"]
     assert isinstance(manifest.get("object_types", []), list)
+
+
+@pytest.mark.parametrize(
+    ("term", "definition"),
+    [
+        ("operation", "a named, invokable unit of behavior (e.g. a CRUD operation)"),
+        ("handler", "code that processes a request, event, or signal"),
+        ("stream", "an ordered, possibly unbounded sequence of items"),
+        ("module", "a packaged, reusable unit of functionality"),
+        ("object", "a typed, identifiable data instance"),
+        ("artifact", "a produced, versioned output"),
+        ("document", "an authored, structured file"),
+        ("path", "a code path, file path, or route path"),
+    ],
+)
+def test_lexicon_preserves_definitions_with_commas(term: str, definition: str) -> None:
+    """Parse each comma-containing definition as a single complete scalar."""
+    lexicon = yaml.safe_load(MANIFEST_PATH.read_text())["lexicon"]
+    assert lexicon[term] == {"definition": definition}
 
 
 def _object_types():
