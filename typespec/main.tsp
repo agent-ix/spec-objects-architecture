@@ -31,8 +31,8 @@ namespace AgentIx.SpecObjects.Architecture;
 scalar ObjectId extends string;
 
 /**
- * The frontmatter every object-type artifact carries, shared by all fourteen
- * object types. Keys beyond these (`relationships`, ...) are governed
+ * The frontmatter shared by the base architecture object types. Keys beyond
+ * these (`relationships`, ...) are governed
  * elsewhere and admitted here.
  */
 model ObjectFrontmatter {
@@ -330,6 +330,93 @@ model DataSchema {
   clauses?: ClauseRef[];
   relations?: RelationDecl[];
   ...Record<never>;
+}
+
+/** An addressable field occurrence at one schema, part or sink. */
+model DataFieldFacts {
+  @pattern(".*\\S.*")
+  field_path: string;
+}
+
+model DataField {
+  ...DataFieldFacts;
+  ...Record<never>;
+}
+
+@extension(
+  "allOf",
+  #[
+    #{
+      `properties`: #{
+        relationships: #{
+          `type`: "array",
+          contains: #{ `properties`: #{ `type`: #{ `const`: "located_in" } }, required: #["type"] },
+          minContains: 0,
+          maxContains: 1,
+        },
+      },
+    },
+  ]
+)
+model DataFieldFrontmatter {
+  ...DataFieldFacts;
+  ...Record<unknown>;
+}
+
+model FieldMappingFacts {
+  @extension("enum", #["copy", "replicate", "transfer", "transform"])
+  kind: string;
+  @pattern(".*\\S.*")
+  operation?: string;
+}
+
+/** One source-to-target contribution. */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ kind: #{ `const`: "transform" } }, required: #["kind"] },
+      `then`: #{ required: #["operation"] },
+    },
+  ]
+)
+model FieldMapping {
+  ...FieldMappingFacts;
+  ...Record<never>;
+}
+
+@extension(
+  "allOf",
+  #[
+    #{
+      `properties`: #{
+        relationships: #{
+          `type`: "array",
+          allOf: #[
+            #{
+              contains: #{ `properties`: #{ `type`: #{ `const`: "maps_from" } }, required: #["type"] },
+              minContains: 0,
+              maxContains: 1,
+            },
+            #{
+              contains: #{ `properties`: #{ `type`: #{ `const`: "maps_to" } }, required: #["type"] },
+              minContains: 0,
+              maxContains: 1,
+            },
+            #{
+              contains: #{ `properties`: #{ `type`: #{ `const`: "via_connection" } }, required: #["type"] },
+              minContains: 0,
+              maxContains: 1,
+            },
+          ],
+        },
+      },
+    },
+  ]
+)
+model FieldMappingFrontmatter {
+  ...FieldMappingFacts;
+  ...Record<unknown>;
 }
 
 /**

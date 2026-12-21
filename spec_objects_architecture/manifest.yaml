@@ -9,6 +9,8 @@ semantic:
   - api_endpoint
   - data_schema
   - data_sink
+  - data_field
+  - field_mapping
   - queue
   - action
   - ui_component
@@ -53,6 +55,11 @@ edge_types:
   segregates_for_requirement: { description: "A design element (part, connection or decision record) states how the software item that carries the requirement at the target is kept apart from other items.", category: traceability, inverse: requirement_segregated_by }
   crosses: { description: "A connection crosses the trust boundary at the target.", category: dataflow }
   delivers_to: { description: "A connection or part delivers data to the sink at the target.", category: dataflow }
+  located_in: { description: "Field occurs in the schema, part or sink at the target.", category: dataflow }
+  maps_from: { description: "Field mapping uses the field at the target as input.", category: dataflow }
+  maps_to: { description: "Field mapping produces the field at the target.", category: dataflow }
+  via_connection: { description: "Field mapping uses the connection at the target.", category: dataflow }
+  has_reclassification: { description: "Field mapping cites the classification decision at the target.", category: dataflow }
 roles:
   systems-part: { description: "A systems-model part (QSpec FR-152 Part)." }
   systems-port: { description: "A systems-model port owned by a part (QSpec FR-152 Port)." }
@@ -62,7 +69,81 @@ grammars: []
 # FR-010: the design relations. Each requirement kind is asked for a part,
 # connection or ADR that realizes it; the engine names none of them.
 traceability:
+  path_families:
+    "agent-ix/spec-objects-architecture:maps_from":
+      {verb: maps_from, from_types: [field_mapping], to_types: [data_field], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-architecture:maps_to":
+      {verb: maps_to, from_types: [field_mapping], to_types: [data_field], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-architecture:located_in":
+      {verb: located_in, from_types: [data_field], to_types: [data_schema, part, data_sink], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-architecture:via_connection":
+      {verb: via_connection, from_types: [field_mapping], to_types: [connection], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-architecture:carries":
+      {verb: carries, from_types: [data_field, connection, data_sink], to_types: [data_classification], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-architecture:crosses":
+      {verb: crosses, from_types: [connection], to_types: [trust_boundary], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-architecture:delivers_to":
+      {verb: delivers_to, from_types: [part, connection], to_types: [data_sink], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-architecture:has_reclassification":
+      {verb: has_reclassification, from_types: [field_mapping], to_types: [class_reclassification], declarations: [frontmatter], edge_fields: {}}
+  path_policies:
+  - id: field-lineage
+    version: "1"
+    families:
+      "agent-ix/spec-objects-architecture:maps_from": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-architecture:maps_to": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-architecture:located_in": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-architecture:via_connection": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-architecture:carries": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-architecture:crosses": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-architecture:delivers_to": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-architecture:has_reclassification": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-security:reclassifies_from": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-security:reclassifies_to": {directions: [forward, reverse], minimum_confidence: declared}
+      "agent-ix/spec-objects-security:grants_permission": {directions: [], minimum_confidence: declared}
+      "agent-ix/spec-objects-security:acts_on": {directions: [], minimum_confidence: declared}
   required_relations:
+  - name: data-field-location
+    from: data_field
+    edges: [located_in]
+    to: [data_schema, part, data_sink]
+    direction: outgoing
+    check: field-without-location
+    record_keys: [field_path, kind, processor, purpose]
+  - name: data-field-classification
+    from: data_field
+    edges: [carries]
+    to: [data_classification]
+    direction: outgoing
+    check: field-without-classification
+    record_keys: [regulatedCategories, characteristics]
+  - name: field-mapping-source
+    from: field_mapping
+    edges: [maps_from]
+    to: [data_field]
+    direction: outgoing
+    check: mapping-without-source
+    record_keys: [kind, operation, field_path]
+  - name: field-mapping-target
+    from: field_mapping
+    edges: [maps_to]
+    to: [data_field]
+    direction: outgoing
+    check: mapping-without-target
+    record_keys: [kind, operation, field_path]
+  - name: connection-has-field-mapping
+    from: connection
+    edges: [via_connection]
+    to: [field_mapping]
+    direction: incoming
+    check: connection-without-field-mapping
+  - name: field-mapping-reclassification
+    from: field_mapping
+    edges: [has_reclassification]
+    to: [class_reclassification]
+    direction: outgoing
+    check: mapping-without-reclassification
+    record_keys: [status, owner, rationale, evidence]
   - name: fr-has-design-element
     from: FR
     edges: [realizes_requirement]
@@ -180,6 +261,9 @@ grammar_severity:
   trace:connection-crosses-trust-boundary: "off"
   trace:connection-delivers-to-sink: "off"
   trace:part-delivers-to-sink: "off"
+  trace:connection-without-field-mapping: "off"
+  trace:field-without-classification: "off"
+  trace:mapping-without-reclassification: "off"
 artifact_types: []
 lint_rules: []
 object_types:
@@ -259,6 +343,46 @@ object_types:
         properties:
           from: section_body
           after_heading: Properties
+          required: false
+- name: data_field
+  allowed_links:
+    located_in: [data_schema, part, data_sink]
+    carries: [data_classification]
+  frontmatter_schema_ref: schemas/DataFieldFrontmatter.json
+  data_schema:
+    schema: schemas/DataField.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        field_path:
+          from: frontmatter_field
+          path: [field_path]
+          required: true
+- name: field_mapping
+  allowed_links:
+    maps_from: [data_field]
+    maps_to: [data_field]
+    via_connection: [connection]
+    has_reclassification: [class_reclassification]
+  frontmatter_schema_ref: schemas/FieldMappingFrontmatter.json
+  data_schema:
+    schema: schemas/FieldMapping.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        kind:
+          from: frontmatter_field
+          path: [kind]
+          required: true
+        operation:
+          from: frontmatter_field
+          path: [operation]
           required: false
 - name: data_sink
   allowed_links:

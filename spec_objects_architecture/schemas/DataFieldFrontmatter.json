@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-architecture/DataFieldFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "field_path": {
+      "type": "string",
+      "pattern": ".*\\S.*"
+    }
+  },
+  "required": [
+    "field_path"
+  ],
+  "unevaluatedProperties": {},
+  "allOf": [
+    {
+      "properties": {
+        "relationships": {
+          "type": "array",
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "located_in"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    }
+  ]
+}
