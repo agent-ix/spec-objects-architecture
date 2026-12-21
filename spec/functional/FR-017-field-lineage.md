@@ -84,3 +84,4 @@ copy and an exported copy can have distinct identities and paths.
 - [FR-013](./FR-013-connection-carries-data-classification.md), [FR-014](./FR-014-connection-crosses-trust-boundary.md) and [FR-015](./FR-015-data-sink.md) define the connection and destination facts.
 - Security [FR-046](ix://agent-ix/spec-objects-security/FR-046) and [FR-047](ix://agent-ix/spec-objects-security/FR-047) define the classification and approval records.
 - Quire [FR-084](ix://agent-ix/quire-rs/spec/functional/FR-084) and [FR-103](ix://agent-ix/quire-rs/spec/functional/FR-103) supply relation coverage and traversal.
+- The fixtures load the architecture module and Security 0.21.0 with explicit module roots using Quire CLI 0.58.0 and engine 0.72.0.

@@ -43,8 +43,8 @@ share one authoritative definition of what the module activates against
 
 ### In Scope
 
-- The Module manifest (`spec_objects_architecture/manifest.yaml`) and the
-  tier-2 architecture ObjectTypes it contributes, including the QSpec FR-152
+- The Module manifest (`spec_objects_architecture/manifest.yaml`) and its
+  seventeen tier-2 architecture ObjectTypes, including the QSpec FR-152
   systems-model kinds `part`, `port`, `connection` and `allocation` with
   `construct:` declarations (FR-007).
   [FR-017](./functional/FR-017-field-lineage.md) adds fields, mappings and
@@ -94,16 +94,13 @@ share one authoritative definition of what the module activates against
   resource graph: the ticket's safety gate holds the change advisory-only
   until promotion, and resource-identity changes need controlled-corpus
   evidence this module does not gather.
-- Naming what a module load refused: `agent-ix/quire-rs#221` (an unknown
-  manifest key empties the model silently) and `agent-ix/quire-rs#394`.
-  FR-003-AC-6's "naming the key or the path" half is blocked on them and is
-  carried as an explicit expected failure.
+- Quoin installer support for FR-103 path declarations is tracked in
+  [PLAT-2488](https://linear.app/agent-ix/issue/plat-2488).
 - Resolving a reference-form `data_schema` into a stored snapshot at
   activation: `agent-ix/filament-core-service#23`. Until it lands the service
   stores the reference verbatim, which is what FR-001-AC-4 asserts. The
-  consequence is measured rather than assumed: handed this manifest's fourteen
-  reference-form values verbatim, quire's Filament path answers fourteen
-  `semantic.data-schema-unresolved-reference` diagnostics at error severity
+  Filament path reports a `semantic.data-schema-unresolved-reference`
+  diagnostic at error severity for each reference-form value supplied verbatim
   and emits no object-type snapshot node, exactly as quire-rs FR-069
   specifies ("the registry owner resolves it before the snapshot is served").
   A consumer that reads this manifest directly therefore sees no architecture

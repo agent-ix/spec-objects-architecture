@@ -1,7 +1,7 @@
 manifest_version: 1.0.0
 name: spec-objects-architecture
 version: 0.5.0
-description: 'Filament Module: tier-2 architecture ObjectTypes (api_endpoint, data_schema, data_sink, queue, action, ui_component, interface, external_contract, extension_point, binary_format, rate_limit) and the systems-model kinds (part, port, connection, allocation)'
+description: 'Filament module for architecture declarations, systems models, and field lineage'
 semantic:
   contract_version: 1.0.0
   package: agent-ix/spec-objects-architecture

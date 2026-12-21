@@ -10,11 +10,9 @@ relationships:
 
 ## Objective
 
-Verify the boundary between this module's shipped directory and the Quoin
-module installer: `quoin module install path:<dir>` SHALL accept the
-`semantic` block, resolve every reference-form `data_schema`, verify every
-`$ref`, derive the package manifest, and list the module. Without
-this test, a module that Quire accepts but Quoin refuses would ship.
+Verify that the Quoin installer accepts the shipped directory, resolves
+each schema and its references, derives the package manifest, and lists
+the module.
 
 ## Target Integration
 
@@ -25,9 +23,14 @@ filesystem; no network read is involved.
 
 ## Preconditions
 
-A Quoin that supports the semantic installer is on `PATH`. The current
-`quoin module` listing is recorded so the prior `spec-objects-architecture`
-entry can be restored.
+A Quoin installer that accepts the FR-103 `path_families` and `path_policies`
+declarations is on `PATH`. Record the current `quoin module` listing to
+restore any prior architecture entry.
+
+The Quoin 0.40.1 installer rejects FR-103 declarations with `QM026`.
+This procedure is pending installer support. Direct validation and lineage
+queries use Quire CLI 0.58.0 with engine 0.72.0 and explicit module roots.
+[PLAT-2488](https://linear.app/agent-ix/issue/plat-2488)
 
 ## Inputs
 
@@ -57,7 +60,7 @@ The module directory `spec_objects_architecture/` from this branch, containing
 ## Expected Results
 
 The install succeeds with exit code 0, the module is listed, the derived
-package manifest names the fourteen exports, and the prior module state is
+package manifest names all exports in `semantic.exports`, and the prior module state is
 restored. The test passes only when every per-step success criterion holds.
 
 ## Dependencies

@@ -18,10 +18,8 @@ relationships:
 
 `spec_objects_architecture/manifest.yaml` SHALL carry the quoin FR-070
 `semantic` block and reference every exported object type's emitted schema by
-path (quoin FR-073), so that Quoin
-verifies the shipped schemas at install and Quire validates every declaration
-record against them, while every existing extraction locator keeps its
-meaning.
+path (quoin FR-073). Quire SHALL validate declaration records against those
+schemas when it loads the module directory.
 
 ## Inputs
 
@@ -34,17 +32,17 @@ meaning.
 
 ## Behavior
 
-- The manifest `semantic` block SHALL carry exactly these keys and values: `contract_version: 1.0.0`, `package: agent-ix/spec-objects-architecture`, `exports` listing every object type that ships a schema, `imports: {}`, `targets: [json-schema, markdown]`, `mappings: [typed-table, sysml-fence, ocl-clause, generalization]`, `compatibility_posture: strict`, `legacy_forms: warning`. [FR-007](./FR-007-systems-model-kinds.md) states why `generalization` is declared.
+- The manifest `semantic` block SHALL carry exactly these keys and values. `contract_version` is `1.0.0`, `package` is `agent-ix/spec-objects-architecture`, and `exports` lists every object type that ships a schema. `imports` is `{}`, `targets` is `[json-schema, markdown]`, and `mappings` is `[typed-table, sysml-fence, ocl-clause, generalization, relationships, record-sections]`. `compatibility_posture` is `strict` and `legacy_forms` is `warning`.
 - `compatibility_posture` SHALL be `strict`, because the frontmatter id pattern and the required interface `## Features` table refuse artifacts that lack them; `additive` would misstate that, and `declared-lossy` names lossy mappings, which this module declares none of.
-- `semantic.exports` SHALL name all fourteen object types, in this order: `api_endpoint`, `data_schema`, `queue`, `action`, `ui_component`, `interface`, `external_contract`, `extension_point`, `binary_format`, `rate_limit`, and the [FR-007](./FR-007-systems-model-kinds.md) systems types `part`, `port`, `connection`, `allocation`.
+- `semantic.exports` SHALL name all seventeen object types in this order. The sequence is `api_endpoint`, `data_schema`, `data_sink`, `data_field`, `field_mapping`, `queue`, `action`, `ui_component`, `interface`, `external_contract`, `extension_point`, `binary_format`, `rate_limit`, `part`, `port`, `connection`, and `allocation`.
 - No exported object type SHALL carry an inline `data_schema`.
 - The `schema_json` code-block locator on `data_schema`, the `message_schema` locator on `queue`, the `contract_yaml` locator on `interface`, and the `layout_yaml` locator on `binary_format` SHALL stay in place, so the untyped fence text continues to be yielded beside the semantic record ([FR-006](./FR-006-architecture-lowerings.md) states what each lowers to).
-- A refused schema drops that object type alone (the other nine still load), while a manifest key the loader cannot parse (an unknown `semantic` key) drops every object type, so a consumer sees the module as absent.
-- Both refusals are silent: no diagnostic names the offending key or path. `agent-ix/quire-rs#221` and `agent-ix/quire-rs#394` record that; the naming half of FR-003-AC-6 is blocked on them and is verified as an explicit expected failure rather than dropped.
-- Handed the fourteen reference-form `data_schema` values verbatim, the Filament snapshot path SHALL refuse each one with `semantic.data-schema-unresolved-reference` at error severity and emit no object-type node, because quire-rs FR-069 leaves resolution to the registry owner (`agent-ix/filament-core-service#23`). The same schemas resolved into the snapshot are accepted. Both halves are measured by FR-003-AC-8 so the day #23 lands the row turns red.
-- The manifest SHALL install through `quoin module install path:<module dir>` with no `semantic.*` error diagnostic.
+- A refused schema drops the object type that declares it. A refused manifest drops the module's object types.
+- Quire SHALL refuse a manifest with an unknown `semantic` key and name that key in its diagnostic.
+- If handed the reference-form `data_schema` values verbatim, the Filament snapshot path SHALL refuse each value with `semantic.data-schema-unresolved-reference` at error severity and emit no object-type node. quire-rs FR-069 leaves schema resolution to the registry owner (`agent-ix/filament-core-service#23`). The same schemas resolved into the snapshot are accepted.
+- When Quoin's installer supports the FR-103 path declarations, the manifest SHALL install through `quoin module install path:<module dir>` with no `semantic.*` error diagnostic.
 - When the install has completed, `quoin module` SHALL list `spec-objects-architecture`.
-- If Quoin or Quire rejects the manifest, then this module SHALL correct its own manifest or schemas rather than relax the contract keys or the `$id` rules to make a consumer accept them.
+- If Quoin or Quire rejects a malformed manifest, then this module SHALL correct the manifest or schemas while preserving the contract keys and `$id` rules.
 - An object artifact's frontmatter `id` SHALL match `^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$`: it starts with a letter and permits nonempty hyphen-separated segments. This admits established artifact ids such as `IF-001` without renaming cross-repository references. Semantic type and member names remain governed by the core `Identifier` grammar.
 - `typespec/main.tsp` SHALL state the pattern once, as the scalar `ObjectId`; the emitted `ObjectFrontmatter.json` is the frontmatter record every object type shares, requiring `id` (an `ObjectId`), `title` and `type`.
 - Every object type's `id` locator SHALL be the shared `frontmatter_field` locator carrying `regex: ^([A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*)$` and `required: true`, so an empty, leading, trailing or doubled hyphen segment yields no value and Quire refuses the artifact because its `id` does not match the pattern.
@@ -59,14 +57,15 @@ meaning.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-003-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the fourteen object-type names. | Test |
+| FR-003-AC-1 | The loaded `semantic` block contains the eight specified keys and values, including the seventeen object-type names in the specified export order. | Inspection |
 | FR-003-AC-4 | `quire validate` loads the module beside its upstream modules and validates each [FR-005](./FR-005-executable-skeletons.md) skeleton with no `semantic.*` load failure, and the strict validation of the fixture corpus registers every exported object type. | Test |
-| FR-003-AC-5 | `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-architecture`; the previously installed entry is restored afterwards. | Demonstration |
+| FR-003-AC-5 | With a compatible installer, `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-architecture`. The previously installed entry is restored afterwards. See the installer prerequisite in [IT-002](../integration/IT-002-quoin-module-install.md). | Demonstration |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by Quire's loader naming `foo`. | Test |
-| FR-003-AC-8 | Handed this manifest's fourteen reference-form `data_schema` values verbatim, `extract_filament_core` answers one `semantic.data-schema-unresolved-reference` at error severity per exported object type; handed the same schemas resolved into the snapshot, it answers none. | Test |
+| FR-003-AC-8 | `extract_filament_core` reports one `semantic.data-schema-unresolved-reference` at error severity for each reference-form `data_schema` value supplied verbatim. For resolved schemas, the diagnostic count is zero. | Test |
 | FR-003-AC-9 | `ObjectId.json` carries the pattern `^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$`, `ObjectFrontmatter.json` requires `id` (by `$ref` to it), `title` and `type`, and every object type's `id` locator carries the equivalent capturing regex and `required: true`; every shipped skeleton and fixture frontmatter validates against `ObjectFrontmatter.json`; the same skeleton validates with underscore and hyphenated ids, while a doubled hyphen is refused because its `id` does not match the pattern. | Test |
 
 ## Dependencies
 
+- Quire CLI 0.58.0 with engine 0.72.0 loads the FR-103 path declarations through explicit module roots. Quoin installer support for those declarations is tracked in [PLAT-2488](https://linear.app/agent-ix/issue/plat-2488).
 - **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-002](./FR-002-emitted-json-schemas.md); quoin FR-070/FR-073 (`ix://agent-ix/quoin/FR-070`, `ix://agent-ix/quoin/FR-073`); quire-rs FR-069 (`ix://agent-ix/quire-rs/FR-069`)
 - **Downstream**: [FR-005](./FR-005-executable-skeletons.md), [FR-006](./FR-006-architecture-lowerings.md), [IT-002](../integration/IT-002-quoin-module-install.md)
