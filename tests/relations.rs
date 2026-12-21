@@ -11,8 +11,9 @@ mod support;
 use std::collections::BTreeSet;
 use std::env;
 use std::fs;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{Value, json};
@@ -363,12 +364,94 @@ fn field_lineage_reports_missing_and_unresolved_endpoints() {
     }
 }
 
-/// Trace: FR-017-AC-4.
-#[test]
-fn field_lineage_policy_accepts_forward_and_reverse_composed_steps() {
-    let corpus = scratch("field-lineage-policy");
+fn lineage_fixture_git(corpus: &Path, args: &[&str], input: &str) -> String {
+    let mut command = Command::new("git")
+        .current_dir(corpus)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("run git for the pinned fixture");
+    command
+        .stdin
+        .take()
+        .expect("git stdin")
+        .write_all(input.as_bytes())
+        .expect("write fixture object");
+    let output = command.wait_with_output().expect("read git output");
+    assert!(
+        output.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout)
+        .expect("git output is UTF-8")
+        .trim()
+        .to_owned()
+}
+
+fn lineage_fixture_revision(corpus: &Path) -> String {
+    lineage_fixture_git(corpus, &["add", "spec"], "");
+    let tree = lineage_fixture_git(corpus, &["write-tree"], "");
+    lineage_fixture_git(
+        corpus,
+        &["hash-object", "-t", "commit", "-w", "--stdin"],
+        &format!(
+            "tree {tree}\nauthor Fixture <fixture@example.invalid> 0 +0000\ncommitter Fixture <fixture@example.invalid> 0 +0000\n\nField lineage fixture\n"
+        ),
+    )
+}
+
+fn query_lineage(corpus: &Path, revision: &str, seeds: &[&str], steps: &[Value]) -> Value {
     let request = corpus.join("request.json");
-    let step = |name: &str, family: &str, direction: &str, from: &str, to: &str| {
+    fs::write(
+        &request,
+        json!({
+            "schema": "quire.path-query/v1",
+            "policy": {"id": "field-lineage", "version": "1"},
+            "members": [{"repo": MEMBER, "revision": revision, "coverage": "complete"}],
+            "scope": "reporting",
+            "as_of": "2026-12-21T00:00:00Z",
+            "seeds": seeds.iter().map(|id| format!("ix://{MEMBER}/{id}")).collect::<Vec<_>>(),
+            "steps": steps,
+            "limits": {"max_depth": 8, "max_paths": 10, "max_work": 100}
+        })
+        .to_string(),
+    )
+    .expect("write path query");
+    report(
+        &[(MEMBER, corpus)],
+        &["--path-query", request.to_str().expect("request filename")],
+    )
+}
+
+fn lineage_hops(witness: &Value) -> Vec<&str> {
+    witness["hops"]
+        .as_array()
+        .expect("path hops")
+        .iter()
+        .map(|hop| hop["reached"].as_str().expect("qualified target"))
+        .collect()
+}
+
+/// Trace: FR-017-AC-1, FR-017-AC-2, FR-017-AC-3, FR-017-AC-4.
+#[test]
+fn field_lineage_policy_queries_pinned_witnesses_in_both_directions() {
+    let corpus = scratch("field-lineage-policy");
+    copy_tree(&valid().join("spec"), &corpus.join("spec"));
+    lineage_fixture_git(&corpus, &["init", "-q"], "");
+    let original = lineage_fixture_revision(&corpus);
+    let step = |name: &str,
+                family: &str,
+                direction: &str,
+                from: &str,
+                to: &str,
+                filter: Option<(&str, &str)>| {
+        let conditions: Vec<Value> = filter
+            .map(|(field, value)| json!({"on": "target", "field": field, "op": "eq", "value": value}))
+            .into_iter()
+            .collect();
         json!({
             "name": name,
             "family": family,
@@ -376,41 +459,183 @@ fn field_lineage_policy_accepts_forward_and_reverse_composed_steps() {
             "from_types": [from],
             "to_types": [to],
             "repeat": {"min": 1, "max": 1},
-            "where": []
+            "where": conditions
         })
     };
+    let maps_from = "agent-ix/spec-objects-architecture:maps_from";
+    let maps_to = "agent-ix/spec-objects-architecture:maps_to";
+    let located_in = "agent-ix/spec-objects-architecture:located_in";
+    let diagnosis = [
+        step(
+            "rename",
+            maps_from,
+            "reverse",
+            "data_field",
+            "field_mapping",
+            Some(("kind", "transform")),
+        ),
+        step(
+            "report",
+            maps_to,
+            "forward",
+            "field_mapping",
+            "data_field",
+            None,
+        ),
+        step(
+            "replicate",
+            maps_from,
+            "reverse",
+            "data_field",
+            "field_mapping",
+            Some(("kind", "replicate")),
+        ),
+        step(
+            "backup",
+            maps_to,
+            "forward",
+            "field_mapping",
+            "data_field",
+            None,
+        ),
+        step(
+            "store",
+            located_in,
+            "forward",
+            "data_field",
+            "data_sink",
+            Some(("kind", "datastore")),
+        ),
+    ];
+    let source = "spec/lineage/MAP-REPORT.md";
+    let authored = fs::read_to_string(corpus.join(source)).expect("authored rename");
     fs::write(
-        &request,
-        json!({
-            "schema": "quire.path-query/v1",
-            "policy": {"id": "field-lineage", "version": "1"},
-            "members": [{"repo": MEMBER, "revision": "0123456789012345678901234567890123456789", "coverage": "unavailable"}],
-            "scope": "reporting",
-            "as_of": "2026-12-21T00:00:00Z",
-            "seeds": [format!("ix://{MEMBER}/FIELD-DIAGNOSIS")],
-            "steps": [
-                step("to-mapping", "agent-ix/spec-objects-architecture:maps_from", "reverse", "data_field", "field_mapping"),
-                step("to-output", "agent-ix/spec-objects-architecture:maps_to", "forward", "field_mapping", "data_field"),
-                step("to-location", "agent-ix/spec-objects-architecture:located_in", "forward", "data_field", "data_sink"),
-                step("from-location", "agent-ix/spec-objects-architecture:located_in", "reverse", "data_sink", "data_field"),
-                step("from-output", "agent-ix/spec-objects-architecture:maps_to", "reverse", "data_field", "field_mapping"),
-                step("to-decision", "agent-ix/spec-objects-architecture:has_reclassification", "forward", "field_mapping", "class_reclassification"),
-                step("to-result-class", "agent-ix/spec-objects-security:reclassifies_to", "forward", "class_reclassification", "data_classification"),
-                step("back-to-decision", "agent-ix/spec-objects-security:reclassifies_to", "reverse", "data_classification", "class_reclassification")
-            ],
-            "limits": {"max_depth": 8, "max_paths": 10, "max_work": 100}
-        })
-        .to_string(),
+        corpus.join(source),
+        authored.replace("target: FIELD-REPORT", "target: FIELD-MISSING"),
     )
-    .expect("write path query");
-    let output = report(
-        &[],
-        &["--path-query", request.to_str().expect("request filename")],
+    .expect("write revised mapping");
+    let changed = lineage_fixture_revision(&corpus);
+    assert_ne!(original, changed);
+
+    let forward = query_lineage(&corpus, &original, &["FIELD-DIAGNOSIS"], &diagnosis);
+    assert_eq!(forward["status"], "complete", "{forward}");
+    assert_eq!(forward["paths"].as_array().expect("paths").len(), 1);
+    assert_eq!(
+        lineage_hops(&forward["paths"][0]),
+        [
+            "ix://example-org/example-kb/MAP-REPORT",
+            "ix://example-org/example-kb/FIELD-REPORT",
+            "ix://example-org/example-kb/MAP-BACKUP",
+            "ix://example-org/example-kb/FIELD-BACKUP",
+            "ix://example-org/example-kb/SINK-REPORT-BACKUP",
+        ]
     );
-    assert_eq!(output["schema"], "quire.path-report/v1");
-    assert_eq!(output["status"], "partial");
-    assert_eq!(output["paths"], json!([]));
-    assert_eq!(output["gaps"][0]["code"], "missing_member");
+    let occurrence = &forward["paths"][0]["hops"][0]["occurrence"];
+    assert_eq!(occurrence["path"], source);
+    assert_eq!(occurrence["revision"], original);
+    let span: [usize; 2] = serde_json::from_value(occurrence["span"].clone()).expect("span");
+    assert_eq!(
+        &authored[span[0]..span[1]],
+        "- {type: maps_from, target: FIELD-DIAGNOSIS}"
+    );
+
+    let broken = query_lineage(&corpus, &changed, &["FIELD-DIAGNOSIS"], &diagnosis);
+    assert_eq!(broken["status"], "partial", "{broken}");
+    assert_eq!(broken["paths"], json!([]));
+    assert_eq!(broken["gaps"][0]["code"], "dangling_target");
+    assert_eq!(broken["gaps"][0]["reference"], "FIELD-MISSING");
+
+    let reverse = query_lineage(
+        &corpus,
+        &original,
+        &["SINK-TURBINE-SUPPLIER"],
+        &[
+            step(
+                "output",
+                located_in,
+                "reverse",
+                "data_sink",
+                "data_field",
+                None,
+            ),
+            step(
+                "aggregate",
+                maps_to,
+                "reverse",
+                "data_field",
+                "field_mapping",
+                None,
+            ),
+            step(
+                "input",
+                maps_from,
+                "forward",
+                "field_mapping",
+                "data_field",
+                None,
+            ),
+        ],
+    );
+    assert_eq!(reverse["status"], "complete", "{reverse}");
+    let inputs: BTreeSet<_> = reverse["paths"]
+        .as_array()
+        .expect("paths")
+        .iter()
+        .map(|path| lineage_hops(path)[2])
+        .collect();
+    assert_eq!(
+        inputs,
+        BTreeSet::from([
+            "ix://example-org/example-kb/FIELD-T7",
+            "ix://example-org/example-kb/FIELD-T8",
+        ])
+    );
+
+    let approved = query_lineage(
+        &corpus,
+        &original,
+        &["FIELD-T7", "FIELD-T8"],
+        &[
+            step(
+                "mapping",
+                maps_from,
+                "reverse",
+                "data_field",
+                "field_mapping",
+                None,
+            ),
+            step(
+                "decision",
+                "agent-ix/spec-objects-architecture:has_reclassification",
+                "forward",
+                "field_mapping",
+                "class_reclassification",
+                Some(("status", "approved")),
+            ),
+            step(
+                "result",
+                "agent-ix/spec-objects-security:reclassifies_to",
+                "forward",
+                "class_reclassification",
+                "data_classification",
+                None,
+            ),
+        ],
+    );
+    assert_eq!(approved["status"], "complete", "{approved}");
+    assert_eq!(approved["paths"].as_array().expect("paths").len(), 1);
+    assert_eq!(
+        approved["paths"][0]["root"],
+        "ix://example-org/example-kb/FIELD-T7"
+    );
+    assert_eq!(
+        lineage_hops(&approved["paths"][0]),
+        [
+            "ix://example-org/example-kb/MAP-T7",
+            "ix://example-org/example-kb/DECISION-APPROVED",
+            "ix://example-org/example-kb/CLASS-TURBINE-AGGREGATE",
+        ]
+    );
     fs::remove_dir_all(corpus).expect("remove query fixture");
 }
 
