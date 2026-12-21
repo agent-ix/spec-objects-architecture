@@ -9,9 +9,9 @@ relationships:
     type: depends_on
   - target: "ix://agent-ix/spec-objects-architecture/FR-015"
     type: depends_on
-  - target: "ix://agent-ix/spec-objects-security/FR-042"
+  - target: "ix://agent-ix/spec-objects-security/FR-046"
     type: depends_on
-  - target: "ix://agent-ix/spec-objects-security/FR-043"
+  - target: "ix://agent-ix/spec-objects-security/FR-047"
     type: depends_on
   - target: "ix://agent-ix/quire-rs/spec/functional/FR-103"
     type: depends_on
@@ -82,5 +82,5 @@ copy and an exported copy can have distinct identities and paths.
 ## Dependencies
 
 - [FR-013](./FR-013-connection-carries-data-classification.md), [FR-014](./FR-014-connection-crosses-trust-boundary.md) and [FR-015](./FR-015-data-sink.md) define the connection and destination facts.
-- Security [FR-042](ix://agent-ix/spec-objects-security/FR-042) and [FR-043](ix://agent-ix/spec-objects-security/FR-043) define the classification and approval records.
+- Security [FR-046](ix://agent-ix/spec-objects-security/FR-046) and [FR-047](ix://agent-ix/spec-objects-security/FR-047) define the classification and approval records.
 - Quire [FR-084](ix://agent-ix/quire-rs/spec/functional/FR-084) and [FR-103](ix://agent-ix/quire-rs/spec/functional/FR-103) supply relation coverage and traversal.
