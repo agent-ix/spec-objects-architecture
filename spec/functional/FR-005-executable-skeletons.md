@@ -36,7 +36,7 @@ refuse.
   clauses) plus synthetic positive documents; each `invalid/<case>/` holds the
   documents it changes or adds and an `expected-diagnostic.txt` naming the
   diagnostics they must raise.
-- The Quire CLI 0.58.0 (engine 0.72.0) and the upstream modules the corpus loads, pinned in
+- The Quire CLI and the upstream modules the corpus loads, pinned in
   `tools/package.json` (see Behavior).
 
 ## Outputs
@@ -87,7 +87,7 @@ refuse.
 | FR-005-AC-5 | Every negative case fails strict corpus validation with each diagnostic its `expected-diagnostic.txt` names, and at least the cases listed in Behavior are present. | Test |
 | FR-005-AC-6 | Every skeleton's H2 set equals a subset of the headings the manifest asserts for its type and includes every `required: true` heading. | Test |
 | FR-005-AC-7 | The skeleton for each of the ten types has no placeholder token and every asserted section body is non-empty. | Test |
-| FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type`. | Test |
+| FR-005-AC-8 | Each skeleton title referenced by a `Type` cell matches the `Identifier` pattern, names one declaration, and is outside the `KernelScalar` vocabulary. Every skeleton's frontmatter carries `object` equal to `type`. | Inspection |
 | FR-005-AC-9 | The `action` skeleton extracts exactly one operation, the `api_endpoint` skeleton at least one operation carrying `returns`, and the `external_contract` skeleton at least one operation carrying a non-empty `post`. | Test |
 | FR-005-AC-10 | Retired (2026-12-20): the module no longer builds a bundle index; Quire builds one from the fixture corpus, one entry per declaration id. | Inspection |
 

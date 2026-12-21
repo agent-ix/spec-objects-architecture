@@ -11,6 +11,8 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/quoin/FR-073"
     type: "depends_on"
+  - target: "ix://agent-ix/quire-rs/spec/functional/FR-069"
+    type: "depends_on"
 ---
 # FR-003: Declare the semantic-module contract in the manifest
 
@@ -61,11 +63,12 @@ schemas when it loads the module directory.
 | FR-003-AC-4 | `quire validate` loads the module beside its upstream modules and validates each [FR-005](./FR-005-executable-skeletons.md) skeleton with no `semantic.*` load failure, and the strict validation of the fixture corpus registers every exported object type. | Test |
 | FR-003-AC-5 | With a compatible installer, `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-architecture`. The previously installed entry is restored afterwards. See the installer prerequisite in [IT-002](../integration/IT-002-quoin-module-install.md). | Demonstration |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by Quire's loader naming `foo`. | Test |
-| FR-003-AC-8 | `extract_filament_core` reports one `semantic.data-schema-unresolved-reference` at error severity for each reference-form `data_schema` value supplied verbatim. For resolved schemas, the diagnostic count is zero. | Test |
+| FR-003-AC-8 | The module uses reference-form `data_schema` values. Quire [FR-069-AC-7](ix://agent-ix/quire-rs/spec/functional/FR-069) verifies that the Filament snapshot path rejects a raw schema reference and accepts the resolved schema with semantic context. | Analysis |
 | FR-003-AC-9 | `ObjectId.json` carries the pattern `^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$`, `ObjectFrontmatter.json` requires `id` (by `$ref` to it), `title` and `type`, and every object type's `id` locator carries the equivalent capturing regex and `required: true`; every shipped skeleton and fixture frontmatter validates against `ObjectFrontmatter.json`; the same skeleton validates with underscore and hyphenated ids, while a doubled hyphen is refused because its `id` does not match the pattern. | Test |
 
 ## Dependencies
 
 - Quire CLI 0.58.0 with engine 0.72.0 loads the FR-103 path declarations through explicit module roots. Quoin installer support for those declarations is tracked in [PLAT-2488](https://linear.app/agent-ix/issue/plat-2488).
+- The upstream test `filament_snapshot_reference_form_is_refused` exercises both snapshot input forms. This module checks that its manifest supplies schema references.
 - **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-002](./FR-002-emitted-json-schemas.md); quoin FR-070/FR-073 (`ix://agent-ix/quoin/FR-070`, `ix://agent-ix/quoin/FR-073`); quire-rs FR-069 (`ix://agent-ix/quire-rs/FR-069`)
 - **Downstream**: [FR-005](./FR-005-executable-skeletons.md), [FR-006](./FR-006-architecture-lowerings.md), [IT-002](../integration/IT-002-quoin-module-install.md)

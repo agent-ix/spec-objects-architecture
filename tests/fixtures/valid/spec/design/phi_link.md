@@ -4,6 +4,7 @@ title: "PortalLabConnection"
 type: connection
 object: connection
 relationships:
+  - {type: scopes_field_lineage, target: FIELD-DIAGNOSIS}
   - target: "CLASS-PHI"
     type: "carries"
   - target: "CLASS-PUBLIC"

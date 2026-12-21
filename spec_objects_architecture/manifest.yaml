@@ -59,6 +59,7 @@ edge_types:
   maps_from: { description: "Field mapping uses the field at the target as input.", category: dataflow }
   maps_to: { description: "Field mapping produces the field at the target.", category: dataflow }
   via_connection: { description: "Field mapping uses the connection at the target.", category: dataflow }
+  scopes_field_lineage: { description: "A connection names a field in scope for field mapping coverage.", category: dataflow }
   has_reclassification: { description: "Field mapping cites the classification decision at the target.", category: dataflow }
 roles:
   systems-part: { description: "A systems-model part (QSpec FR-152 Part)." }
@@ -137,6 +138,8 @@ traceability:
     to: [field_mapping]
     direction: incoming
     check: connection-without-field-mapping
+    when_any:
+    - {verb: scopes_field_lineage, direction: outgoing, other: [data_field]}
   - name: field-mapping-reclassification
     from: field_mapping
     edges: [has_reclassification]
@@ -778,6 +781,7 @@ object_types:
     carries: [data_classification]
     crosses: [trust_boundary]
     delivers_to: [data_sink]
+    scopes_field_lineage: [data_field]
     realizes_requirement: [FR, NFR]
     segregates_for_requirement: [FR, NFR]
   construct:

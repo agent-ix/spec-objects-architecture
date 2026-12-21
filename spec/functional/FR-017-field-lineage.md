@@ -13,6 +13,10 @@ relationships:
     type: depends_on
   - target: "ix://agent-ix/spec-objects-security/FR-047"
     type: depends_on
+  - target: "ix://agent-ix/quire-rs/spec/functional/FR-058"
+    type: depends_on
+  - target: "ix://agent-ix/quire-rs/spec/functional/FR-084"
+    type: depends_on
   - target: "ix://agent-ix/quire-rs/spec/functional/FR-103"
     type: depends_on
 ---
@@ -40,11 +44,14 @@ copy and an exported copy can have distinct identities and paths.
   the connection used when there is one.
 - The module SHALL project missing mapping endpoints as uncovered relations.
   An authored link to an unresolved endpoint remains a dangling reference.
-  A connection with field-level lineage in scope but no mapping can be
-  identified by the reverse `via_connection` coverage relation. That
-  completeness check is off by default, as existing connection models can
-  remain at payload granularity. Relation checks for the endpoints and
-  location are warnings and can be promoted by the project.
+  Connection authors SHALL declare a `scopes_field_lineage` relationship to a
+  `data_field` when their connection requires field mappings. The reverse
+  `via_connection` coverage relation SHALL select only connections with a
+  resolved relationship of that kind. A selected connection with no mapping
+  appears as uncovered. The scope relationship stays separate from traversal
+  and the completeness finding is off by default. Relation checks for the
+  mapping endpoints and field location are warnings and can be promoted by the
+  project.
 - Field destinations SHALL use existing sink kinds and links. A stored or
   replicated copy can reside in a `datastore`. A UI surface, log, export,
   outbound recipient, prompt or tool call uses its existing `data_sink`
@@ -61,9 +68,11 @@ copy and an exported copy can have distinct identities and paths.
   rejected decision supplies no authority to change a class. The module
   declares the facts and the coverage checks. Classification across
   hops is evaluated by lineage consumers.
-- The module SHALL expose those authored edges in FR-103 path families
-  with explicit forward and reverse traversal at declared confidence in its
-  `field-lineage` version `1` policy. It SHALL include dispositions for
+- The module SHALL expose `maps_from`, `maps_to`, `located_in`,
+  `via_connection`, `carries`, `crosses`, `delivers_to`, and
+  `has_reclassification` in FR-103 path families. The `field-lineage`
+  version `1` policy SHALL permit forward and reverse traversal at declared
+  confidence on those families. It SHALL include dispositions for
   the security decision edges and exclude the security access families.
   Traverse from a field to its mapping via reverse `maps_from`, then
   forward `maps_to` to the next field. The reverse path uses the opposite
@@ -76,12 +85,12 @@ copy and an exported copy can have distinct identities and paths.
 |---|---|---|
 | FR-017-AC-1 | A clinical fixture preserves the diagnosis source assignment through the authored reporting rename and subsequent copy, replica and transfer paths, and exposes the storage, screen, log, export, recipient, AI sink, connection and boundary facts through typed relations. The transformed field may have no independent assignment and the rename has no reclassification decision. | Test |
 | FR-017-AC-2 | A turbine fixture records both inputs to an aggregation, the aggregate field, its supplier destination and the exact reclassification decision linked to one mapping. A separate mapping with an unapproved decision leaves the class-change authority absent. | Test |
-| FR-017-AC-3 | A missing mapping endpoint or field location appears as uncovered. An unresolved endpoint yields a named dangling reference. A duplicate mapping endpoint, endpoint of an incorrect kind or transform without an operation fails validation. | Test |
-| FR-017-AC-4 | The manifest exposes the typed FR-103 families and both permitted directions without changing the legacy connection schema, connection category projection, or sink kinds. | Test |
+| FR-017-AC-3 | A missing mapping endpoint or field location appears as uncovered. Reverse coverage reports a marked connection with no mapping as uncovered and omits unmarked connections. An unresolved endpoint yields a named dangling reference. A duplicate mapping endpoint, endpoint of an incorrect kind or transform without an operation fails validation. | Test |
+| FR-017-AC-4 | The manifest exposes the declared field-lineage family endpoints in both directions and excludes the security access families. The legacy connection schema, connection category projection, and sink kinds retain their contracts. | Test |
 
 ## Dependencies
 
 - [FR-013](./FR-013-connection-carries-data-classification.md), [FR-014](./FR-014-connection-crosses-trust-boundary.md) and [FR-015](./FR-015-data-sink.md) define the connection and destination facts.
 - Security [FR-046](ix://agent-ix/spec-objects-security/FR-046) and [FR-047](ix://agent-ix/spec-objects-security/FR-047) define the classification and approval records.
-- Quire [FR-084](ix://agent-ix/quire-rs/spec/functional/FR-084) and [FR-103](ix://agent-ix/quire-rs/spec/functional/FR-103) supply relation coverage and traversal.
-- The fixtures load the architecture module and Security 0.21.0 with explicit module roots using Quire CLI 0.58.0 and engine 0.72.0.
+- Quire [FR-058](ix://agent-ix/quire-rs/spec/functional/FR-058), [FR-084](ix://agent-ix/quire-rs/spec/functional/FR-084), and [FR-103](ix://agent-ix/quire-rs/spec/functional/FR-103) supply scope selectors, relation coverage, and traversal.
+- The fixtures pass explicit roots for the architecture and security modules to a Quire CLI with FR-103 support. `tools/package.json` pins all fixture dependencies.

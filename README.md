@@ -19,15 +19,23 @@ See https://github.com/agent-ix/quire-cli#install for details.
 
 ## Install this module via npm
 
-The npm package root contains `manifest.yaml`, schemas, and skeletons. Pass
-that root to Quire with `--module`.
+The npm package root contains `manifest.yaml`, schemas, and skeletons.
+Install the architecture module and the modules that supply its vocabulary.
 
 ```bash
-npm install @agent-ix/spec-objects-architecture
+npm install @agent-ix/spec-objects-architecture @agent-ix/spec-objects-security \
+  @agent-ix/spec-artifacts-iso @agent-ix/spec-artifacts-process \
+  @agent-ix/spec-objects-business @agent-ix/spec-objects-safety
 ```
 
 ```bash
-quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-architecture
+quire validate 'spec/**/*.md' \
+  --module node_modules/@agent-ix/spec-objects-architecture \
+  --module node_modules/@agent-ix/spec-objects-security \
+  --module node_modules/@agent-ix/spec-artifacts-iso \
+  --module node_modules/@agent-ix/spec-artifacts-process \
+  --module node_modules/@agent-ix/spec-objects-business \
+  --module node_modules/@agent-ix/spec-objects-safety
 ```
 
 ## Object types provided
@@ -54,18 +62,16 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-archite
 
 ## Use with Quire
 
-From the repository root, point Quire at the module directory to fetch a
-skeleton, validate documents, or extract declared records.
+From the repository root, point Quire at the module directory to look up an
+object schema.
 
 ```bash
 quire schema api_endpoint --module ./spec_objects_architecture
-quire validate spec/**/*.md --module ./spec_objects_architecture
-quire extract spec/upload-artifact.md --module ./spec_objects_architecture
 ```
 
-For lineage queries, pass each module root through a separate `--module`
-option. Include the Security module for classifications and reclassification
-decisions. Use `quire relations --path-query` to traverse an immutable snapshot.
+For checkout validation, keep the provider roots in the npm example and use
+`./spec_objects_architecture` for the architecture root. Use the same roots
+with `quire relations --path-query` to traverse an immutable snapshot.
 
 Quoin's embedded installer requires FR-103 support to load this manifest.
 [Installer compatibility](spec/integration/IT-002-quoin-module-install.md)
