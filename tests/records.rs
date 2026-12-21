@@ -23,10 +23,12 @@ const KERNEL_SCALARS: [&str; 9] = [
 ];
 
 /// Every exported object type; its valid corpus document is `spec/<type>.md`.
-const TYPES: [&str; 15] = [
+const TYPES: [&str; 17] = [
     "api_endpoint",
     "data_schema",
     "data_sink",
+    "data_field",
+    "field_mapping",
     "queue",
     "action",
     "ui_component",

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-architecture/FieldMapping.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "copy",
+        "replicate",
+        "transfer",
+        "transform"
+      ]
+    },
+    "operation": {
+      "type": "string",
+      "pattern": ".*\\S.*"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One source-to-target contribution.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "transform"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "operation"
+        ]
+      }
+    }
+  ]
+}

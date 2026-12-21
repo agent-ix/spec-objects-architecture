@@ -12,6 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
+use ix_trace_rs::trace;
 use support::{copy_tree, fixtures, module_args, quire, root, scratch};
 
 const MAPPINGS: &str = "  mappings: [typed-table, sysml-fence, ocl-clause, generalization, relationships, record-sections]\n";
@@ -65,8 +66,8 @@ fn specializing_interface() -> PathBuf {
     path
 }
 
-/// Implements: FR-003-AC-6.
 #[test]
+#[trace("FR-003-AC-6")]
 fn an_unknown_semantic_key_is_refused_naming_it() {
     let document = module().join("skeletons/queue.md");
     let control = module_copy("control", &manifest());

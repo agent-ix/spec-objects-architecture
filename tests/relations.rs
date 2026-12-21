@@ -11,10 +11,12 @@ mod support;
 use std::collections::BTreeSet;
 use std::env;
 use std::fs;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{copy_tree, corpus_findings, fixtures, quire, root, scratch, validate};
 
@@ -43,8 +45,8 @@ fn modules() -> Vec<(String, PathBuf)> {
     out
 }
 
-/// Run `quire relations --json <extra>` over the members, returning the JSON.
-fn report(members: &[(&str, &Path)], extra: &[&str]) -> Value {
+/// Run `quire relations --json <extra>` over the members.
+fn run_report(members: &[(&str, &Path)], extra: &[&str]) -> Output {
     static RUNS: AtomicUsize = AtomicUsize::new(0);
     let links = scratch(&format!(
         "module-links-{}",
@@ -66,12 +68,20 @@ fn report(members: &[(&str, &Path)], extra: &[&str]) -> Value {
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
     let _ = fs::remove_dir_all(&links);
+    output
+}
+
+fn successful_report(output: Output) -> Value {
     assert!(
         output.status.success(),
         "quire relations failed:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
     serde_json::from_slice(&output.stdout).expect("quire relations prints JSON")
+}
+
+fn report(members: &[(&str, &Path)], extra: &[&str]) -> Value {
+    successful_report(run_report(members, extra))
 }
 
 fn valid() -> PathBuf {
@@ -134,6 +144,693 @@ fn pairs(report: &Value, relation: &str) -> BTreeSet<(String, String)> {
                 .map(move |(other, _)| (id.clone(), other))
         })
         .collect()
+}
+
+#[test]
+#[trace("FR-017-AC-1")]
+fn field_lineage_clinical_report_retains_its_classified_diagnosis_source() {
+    let report = relations(&valid());
+    let diagnosis = row(&report, "data-field-classification", "FIELD-DIAGNOSIS");
+    assert_eq!(linked(diagnosis), one("CLASS-PHI", "data_classification"));
+    assert_eq!(
+        diagnosis["linked"][0]["record"]["regulatedCategories"],
+        json!(["health"])
+    );
+    let rename = row(&report, "field-mapping-source", "MAP-REPORT");
+    assert_eq!(linked(rename), one("FIELD-DIAGNOSIS", "data_field"));
+    assert_eq!(
+        rename["document"]["record"],
+        json!({"kind": "transform", "operation": "Rename case.diagnosis to report.finding"})
+    );
+    assert_eq!(
+        linked(row(&report, "field-mapping-target", "MAP-REPORT")),
+        one("FIELD-REPORT", "data_field")
+    );
+    for relation in [
+        "data-field-classification",
+        "field-mapping-reclassification",
+    ] {
+        let id = if relation == "data-field-classification" {
+            "FIELD-REPORT"
+        } else {
+            "MAP-REPORT"
+        };
+        let uncovered = row(&report, relation, id);
+        assert_eq!(uncovered["state"], "uncovered", "{relation}");
+        assert_eq!(uncovered["linked"], json!([]), "{relation}");
+    }
+    for (mapping, mapping_kind, field, sink, sink_kind) in [
+        (
+            "MAP-BACKUP",
+            "replicate",
+            "FIELD-BACKUP",
+            "SINK-REPORT-BACKUP",
+            "datastore",
+        ),
+        (
+            "MAP-SCREEN",
+            "copy",
+            "FIELD-SCREEN",
+            "SINK-UI-SCREEN",
+            "ui_screen",
+        ),
+        ("MAP-LOG", "copy", "FIELD-LOG", "SINK-LOG", "log"),
+        (
+            "MAP-EXPORT",
+            "copy",
+            "FIELD-EXPORT",
+            "SINK-EXPORT",
+            "export_file",
+        ),
+        (
+            "MAP-RECIPIENT",
+            "transfer",
+            "FIELD-RECIPIENT",
+            "SINK-REPORT-RECIPIENT",
+            "outbound_message",
+        ),
+        (
+            "MAP-PROMPT",
+            "transfer",
+            "FIELD-PROMPT",
+            "SINK-LLM-PROMPT",
+            "llm_prompt",
+        ),
+    ] {
+        let mapping_row = row(&report, "field-mapping-source", mapping);
+        assert_eq!(linked(mapping_row), one("FIELD-REPORT", "data_field"));
+        assert_eq!(
+            mapping_row["document"]["record"]["kind"], mapping_kind,
+            "{mapping}"
+        );
+        assert_eq!(
+            linked(row(&report, "field-mapping-target", mapping)),
+            one(field, "data_field")
+        );
+        let location = row(&report, "data-field-location", field);
+        assert_eq!(linked(location), one(sink, "data_sink"));
+        assert_eq!(location["linked"][0]["record"]["kind"], sink_kind);
+    }
+    assert_eq!(
+        linked(row(
+            &report,
+            "connection-has-field-mapping",
+            "CONN-PORTAL-LAB"
+        )),
+        one("MAP-REPORT", "field_mapping")
+    );
+    assert_eq!(
+        linked(row(
+            &report,
+            "connection-crosses-trust-boundary",
+            "CONN-PORTAL-LAB"
+        )),
+        one("BOUND-INTERNET", "trust_boundary")
+    );
+}
+
+#[test]
+#[trace("FR-017-AC-2")]
+fn field_lineage_turbine_aggregation_keeps_input_decisions_distinct() {
+    let report = relations(&valid());
+    for (mapping, field, decision, status) in [
+        ("MAP-T7", "FIELD-T7", "DECISION-APPROVED", "approved"),
+        ("MAP-T8", "FIELD-T8", "DECISION-PROPOSED", "proposed"),
+    ] {
+        let source = row(&report, "field-mapping-source", mapping);
+        assert_eq!(source["document"]["record"]["kind"], "transform");
+        assert_eq!(linked(source), one(field, "data_field"));
+        assert_eq!(
+            linked(row(&report, "data-field-classification", field)),
+            one("CLASS-TURBINE-ID", "data_classification")
+        );
+        assert_eq!(
+            linked(row(&report, "field-mapping-target", mapping)),
+            one("FIELD-TURBINE-AGGREGATE", "data_field")
+        );
+        let reclassification = row(&report, "field-mapping-reclassification", mapping);
+        assert_eq!(
+            linked(reclassification),
+            one(decision, "class_reclassification")
+        );
+        assert_eq!(reclassification["linked"][0]["record"]["status"], status);
+        let approved = row(&report, "reclassification-source", decision);
+        assert_eq!(approved["document"]["record"]["status"], status);
+        assert_eq!(
+            linked(approved),
+            one("CLASS-TURBINE-ID", "data_classification")
+        );
+        assert_eq!(
+            linked(row(&report, "reclassification-result", decision)),
+            one("CLASS-TURBINE-AGGREGATE", "data_classification")
+        );
+    }
+    let approval = row(&report, "reclassification-source", "DECISION-APPROVED");
+    assert_eq!(
+        approval["document"]["record"]["evidence"],
+        json!([{"reference": "fleet-disclosure-review", "revision": "review-17"}])
+    );
+    let proposal = row(&report, "reclassification-source", "DECISION-PROPOSED");
+    assert_eq!(
+        proposal["document"]["record"],
+        json!({"status": "proposed"})
+    );
+    let destination = row(&report, "data-field-location", "FIELD-TURBINE-AGGREGATE");
+    assert_eq!(
+        linked(destination),
+        one("SINK-TURBINE-SUPPLIER", "data_sink")
+    );
+    assert_eq!(
+        destination["linked"][0]["record"],
+        json!({"kind": "outbound_message", "processor": "SupplierFleetAnalytics", "purpose": ["fleet-counts"]})
+    );
+}
+
+#[test]
+#[trace("FR-017-AC-3")]
+fn field_lineage_reports_missing_and_unresolved_endpoints() {
+    let mapping = "lineage/MAP-REPORT.md";
+    let endpoint = "  - {type: maps_to, target: FIELD-REPORT}\n";
+    let corpus = variant(
+        "field-lineage-missing",
+        &[
+            (mapping, endpoint, ""),
+            (
+                mapping,
+                "  - {type: via_connection, target: CONN-PORTAL-LAB}\n",
+                "",
+            ),
+            (
+                "lineage/FIELD-REPORT.md",
+                "relationships:\n  - {type: located_in, target: SINK-ANALYTICS}\n",
+                "",
+            ),
+        ],
+    );
+    let report = relations(&corpus);
+    for (relation, id) in [
+        ("field-mapping-target", "MAP-REPORT"),
+        ("data-field-location", "FIELD-REPORT"),
+        ("connection-has-field-mapping", "CONN-PORTAL-LAB"),
+    ] {
+        let gap = row(&report, relation, id);
+        assert_eq!(gap["state"], "uncovered", "{id}");
+        assert_eq!(gap["linked"], json!([]), "{id}");
+    }
+    assert_eq!(
+        rows(&report, "connection-has-field-mapping").len(),
+        1,
+        "only the connection marked for field lineage is in scope"
+    );
+    assert_eq!(
+        row(&report, "connection-delivers-to-sink", "CONN-DELIVERS")["state"],
+        "covered",
+        "the payload-level connection still participates in delivery coverage"
+    );
+    fs::remove_dir_all(corpus).expect("remove fixture variant");
+
+    for (case, target, check) in [
+        ("dangling", "FIELD-MISSING", "dangling-reference"),
+        ("wrong-type", "SINK-ANALYTICS", "disallowed-edge-target"),
+    ] {
+        let corpus = variant(
+            &format!("field-lineage-{case}"),
+            &[(mapping, "FIELD-REPORT", target)],
+        );
+        let result = findings(&corpus, &[], check);
+        assert!(
+            result
+                .iter()
+                .any(|line| line.contains("MAP-REPORT") && line.contains(target)),
+            "{check} must name the declaration and {target}: {result:?}"
+        );
+        fs::remove_dir_all(corpus).expect("remove fixture variant");
+    }
+    let corpus = variant(
+        "field-lineage-unresolved-decision",
+        &[("lineage/MAP-T7.md", "DECISION-APPROVED", "DECISION-MISSING")],
+    );
+    let gap = findings(&corpus, &[], "dangling-reference");
+    assert!(
+        gap.iter()
+            .any(|line| line.contains("MAP-T7") && line.contains("DECISION-MISSING")),
+        "the unresolved decision must identify its mapping: {gap:?}"
+    );
+    fs::remove_dir_all(corpus).expect("remove fixture variant");
+    for (case, from, to, expected) in [
+        (
+            "duplicate-target",
+            endpoint,
+            "  - {type: maps_to, target: FIELD-REPORT}\n  - {type: maps_to, target: FIELD-BACKUP}\n",
+            "relationships",
+        ),
+        (
+            "missing-operation",
+            "operation: Rename case.diagnosis to report.finding\n",
+            "",
+            "operation",
+        ),
+    ] {
+        let corpus = variant(&format!("field-lineage-{case}"), &[(mapping, from, to)]);
+        let output = validate(&corpus);
+        let location = format!("{}:", corpus.join("spec").join(mapping).display());
+        let relevant: Vec<_> = output
+            .lines
+            .iter()
+            .filter_map(|line| {
+                line.split_once(location.as_str())
+                    .map(|(_, message)| message)
+            })
+            .collect();
+        assert!(
+            !output.success && relevant.iter().any(|line| line.contains(expected)),
+            "{case} must report {expected}: {relevant:?}"
+        );
+        fs::remove_dir_all(corpus).expect("remove fixture variant");
+    }
+}
+
+fn lineage_fixture_git(corpus: &Path, args: &[&str], input: &str) -> String {
+    let mut command = Command::new("git")
+        .current_dir(corpus)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("run git for the pinned fixture");
+    command
+        .stdin
+        .take()
+        .expect("git stdin")
+        .write_all(input.as_bytes())
+        .expect("write fixture object");
+    let output = command.wait_with_output().expect("read git output");
+    assert!(
+        output.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout)
+        .expect("git output is UTF-8")
+        .trim()
+        .to_owned()
+}
+
+fn lineage_fixture_revision(corpus: &Path) -> String {
+    lineage_fixture_git(corpus, &["add", "spec"], "");
+    let tree = lineage_fixture_git(corpus, &["write-tree"], "");
+    lineage_fixture_git(
+        corpus,
+        &["hash-object", "-t", "commit", "-w", "--stdin"],
+        &format!(
+            "tree {tree}\nauthor Fixture <fixture@example.invalid> 0 +0000\ncommitter Fixture <fixture@example.invalid> 0 +0000\n\nField lineage fixture\n"
+        ),
+    )
+}
+
+fn run_lineage_query(corpus: &Path, revision: &str, seeds: &[&str], steps: &[Value]) -> Output {
+    let request = corpus.join("request.json");
+    fs::write(
+        &request,
+        json!({
+            "schema": "quire.path-query/v1",
+            "policy": {"id": "field-lineage", "version": "1"},
+            "members": [{"repo": MEMBER, "revision": revision, "coverage": "complete"}],
+            "scope": "reporting",
+            "as_of": "2026-12-21T00:00:00Z",
+            "seeds": seeds.iter().map(|id| format!("ix://{MEMBER}/{id}")).collect::<Vec<_>>(),
+            "steps": steps,
+            "limits": {"max_depth": 8, "max_paths": 10, "max_work": 100}
+        })
+        .to_string(),
+    )
+    .expect("write path query");
+    run_report(
+        &[(MEMBER, corpus)],
+        &[
+            "--path-query",
+            request.to_str().expect("request filename"),
+            "--diagnostics-format",
+            "json",
+        ],
+    )
+}
+
+fn query_lineage(corpus: &Path, revision: &str, seeds: &[&str], steps: &[Value]) -> Value {
+    successful_report(run_lineage_query(corpus, revision, seeds, steps))
+}
+
+fn path_step(
+    name: &str,
+    family: &str,
+    direction: &str,
+    from_types: &[&str],
+    to_types: &[&str],
+    conditions: &[Value],
+) -> Value {
+    json!({
+        "name": name,
+        "family": family,
+        "direction": direction,
+        "from_types": from_types,
+        "to_types": to_types,
+        "repeat": {"min": 1, "max": 1},
+        "where": conditions
+    })
+}
+
+fn lineage_hops(witness: &Value) -> Vec<&str> {
+    witness["hops"]
+        .as_array()
+        .expect("path hops")
+        .iter()
+        .map(|hop| hop["reached"].as_str().expect("qualified target"))
+        .collect()
+}
+
+#[test]
+#[trace("FR-017-AC-1", "FR-017-AC-2", "FR-017-AC-3", "FR-017-AC-4")]
+fn field_lineage_policy_queries_pinned_witnesses_in_both_directions() {
+    let corpus = scratch("field-lineage-policy");
+    copy_tree(&valid().join("spec"), &corpus.join("spec"));
+    lineage_fixture_git(&corpus, &["init", "-q"], "");
+    let original = lineage_fixture_revision(&corpus);
+    let step = |name: &str,
+                family: &str,
+                direction: &str,
+                from: &str,
+                to: &str,
+                filter: Option<(&str, &str)>| {
+        let conditions: Vec<Value> = filter
+            .map(|(field, value)| json!({"on": "target", "field": field, "op": "eq", "value": value}))
+            .into_iter()
+            .collect();
+        path_step(name, family, direction, &[from], &[to], &conditions)
+    };
+    let maps_from = "agent-ix/spec-objects-architecture:maps_from";
+    let maps_to = "agent-ix/spec-objects-architecture:maps_to";
+    let located_in = "agent-ix/spec-objects-architecture:located_in";
+    let diagnosis = [
+        step(
+            "rename",
+            maps_from,
+            "reverse",
+            "data_field",
+            "field_mapping",
+            Some(("kind", "transform")),
+        ),
+        step(
+            "report",
+            maps_to,
+            "forward",
+            "field_mapping",
+            "data_field",
+            None,
+        ),
+        step(
+            "replicate",
+            maps_from,
+            "reverse",
+            "data_field",
+            "field_mapping",
+            Some(("kind", "replicate")),
+        ),
+        step(
+            "backup",
+            maps_to,
+            "forward",
+            "field_mapping",
+            "data_field",
+            None,
+        ),
+        step(
+            "store",
+            located_in,
+            "forward",
+            "data_field",
+            "data_sink",
+            Some(("kind", "datastore")),
+        ),
+    ];
+    let source = "spec/lineage/MAP-REPORT.md";
+    let authored = fs::read_to_string(corpus.join(source)).expect("authored rename");
+    fs::write(
+        corpus.join(source),
+        authored.replace("target: FIELD-REPORT", "target: FIELD-MISSING"),
+    )
+    .expect("write revised mapping");
+    let changed = lineage_fixture_revision(&corpus);
+    assert_ne!(original, changed);
+
+    let forward = query_lineage(&corpus, &original, &["FIELD-DIAGNOSIS"], &diagnosis);
+    assert_eq!(forward["status"], "complete", "{forward}");
+    assert_eq!(forward["paths"].as_array().expect("paths").len(), 1);
+    assert_eq!(
+        lineage_hops(&forward["paths"][0]),
+        [
+            "ix://example-org/example-kb/MAP-REPORT",
+            "ix://example-org/example-kb/FIELD-REPORT",
+            "ix://example-org/example-kb/MAP-BACKUP",
+            "ix://example-org/example-kb/FIELD-BACKUP",
+            "ix://example-org/example-kb/SINK-REPORT-BACKUP",
+        ]
+    );
+    let occurrence = &forward["paths"][0]["hops"][0]["occurrence"];
+    assert_eq!(occurrence["path"], source);
+    assert_eq!(occurrence["revision"], original);
+    let span: [usize; 2] = serde_json::from_value(occurrence["span"].clone()).expect("span");
+    assert_eq!(
+        &authored[span[0]..span[1]],
+        "- {type: maps_from, target: FIELD-DIAGNOSIS}"
+    );
+
+    let broken = query_lineage(&corpus, &changed, &["FIELD-DIAGNOSIS"], &diagnosis);
+    assert_eq!(broken["status"], "partial", "{broken}");
+    assert_eq!(broken["paths"], json!([]));
+    assert_eq!(broken["gaps"][0]["code"], "dangling_target");
+    assert_eq!(broken["gaps"][0]["reference"], "FIELD-MISSING");
+
+    let reverse = query_lineage(
+        &corpus,
+        &original,
+        &["SINK-TURBINE-SUPPLIER"],
+        &[
+            step(
+                "output",
+                located_in,
+                "reverse",
+                "data_sink",
+                "data_field",
+                None,
+            ),
+            step(
+                "aggregate",
+                maps_to,
+                "reverse",
+                "data_field",
+                "field_mapping",
+                None,
+            ),
+            step(
+                "input",
+                maps_from,
+                "forward",
+                "field_mapping",
+                "data_field",
+                None,
+            ),
+        ],
+    );
+    assert_eq!(reverse["status"], "complete", "{reverse}");
+    let inputs: BTreeSet<_> = reverse["paths"]
+        .as_array()
+        .expect("paths")
+        .iter()
+        .map(|path| lineage_hops(path)[2])
+        .collect();
+    assert_eq!(
+        inputs,
+        BTreeSet::from([
+            "ix://example-org/example-kb/FIELD-T7",
+            "ix://example-org/example-kb/FIELD-T8",
+        ])
+    );
+
+    let approved = query_lineage(
+        &corpus,
+        &original,
+        &["FIELD-T7", "FIELD-T8"],
+        &[
+            step(
+                "mapping",
+                maps_from,
+                "reverse",
+                "data_field",
+                "field_mapping",
+                None,
+            ),
+            step(
+                "decision",
+                "agent-ix/spec-objects-architecture:has_reclassification",
+                "forward",
+                "field_mapping",
+                "class_reclassification",
+                Some(("status", "approved")),
+            ),
+            step(
+                "result",
+                "agent-ix/spec-objects-security:reclassifies_to",
+                "forward",
+                "class_reclassification",
+                "data_classification",
+                None,
+            ),
+        ],
+    );
+    assert_eq!(approved["status"], "complete", "{approved}");
+    assert_eq!(approved["paths"].as_array().expect("paths").len(), 1);
+    assert_eq!(
+        approved["paths"][0]["root"],
+        "ix://example-org/example-kb/FIELD-T7"
+    );
+    assert_eq!(
+        lineage_hops(&approved["paths"][0]),
+        [
+            "ix://example-org/example-kb/MAP-T7",
+            "ix://example-org/example-kb/DECISION-APPROVED",
+            "ix://example-org/example-kb/CLASS-TURBINE-AGGREGATE",
+        ]
+    );
+    fs::remove_dir_all(corpus).expect("remove query fixture");
+}
+
+#[test]
+#[trace("FR-017-AC-4")]
+fn field_lineage_policy_covers_context_families_and_excludes_access() {
+    let corpus = scratch("field-lineage-policy-families");
+    copy_tree(&valid().join("spec"), &corpus.join("spec"));
+    lineage_fixture_git(&corpus, &["init", "-q"], "");
+    let revision = lineage_fixture_revision(&corpus);
+    let families: [(&str, &[&str], &[&str], &str, &str); 8] = [
+        (
+            "agent-ix/spec-objects-architecture:located_in",
+            &["data_field"],
+            &["data_schema", "part", "data_sink"],
+            "field_001",
+            "data_schema_001",
+        ),
+        (
+            "agent-ix/spec-objects-architecture:via_connection",
+            &["field_mapping"],
+            &["connection"],
+            "MAP-REPORT",
+            "CONN-PORTAL-LAB",
+        ),
+        (
+            "agent-ix/spec-objects-architecture:carries",
+            &["data_field", "connection", "data_sink"],
+            &["data_classification"],
+            "FIELD-DIAGNOSIS",
+            "CLASS-PHI",
+        ),
+        (
+            "agent-ix/spec-objects-architecture:crosses",
+            &["connection"],
+            &["trust_boundary"],
+            "CONN-PORTAL-LAB",
+            "BOUND-INTERNET",
+        ),
+        (
+            "agent-ix/spec-objects-architecture:delivers_to",
+            &["part", "connection"],
+            &["data_sink"],
+            "CONN-DELIVERS",
+            "SINK-UI-SCREEN",
+        ),
+        (
+            "agent-ix/spec-objects-architecture:has_reclassification",
+            &["field_mapping"],
+            &["class_reclassification"],
+            "MAP-T7",
+            "DECISION-APPROVED",
+        ),
+        (
+            "agent-ix/spec-objects-security:reclassifies_from",
+            &["class_reclassification"],
+            &["data_classification"],
+            "DECISION-APPROVED",
+            "CLASS-TURBINE-ID",
+        ),
+        (
+            "agent-ix/spec-objects-security:reclassifies_to",
+            &["class_reclassification"],
+            &["data_classification"],
+            "DECISION-APPROVED",
+            "CLASS-TURBINE-AGGREGATE",
+        ),
+    ];
+    for (family, from_types, to_types, source, target) in families {
+        for (direction, from, to, seed, reached) in [
+            ("forward", from_types, to_types, source, target),
+            ("reverse", to_types, from_types, target, source),
+        ] {
+            let step = path_step("edge", family, direction, from, to, &[]);
+            let report = query_lineage(&corpus, &revision, &[seed], &[step]);
+            assert_eq!(
+                report["status"], "complete",
+                "{family} {direction}: {report}"
+            );
+            let root = format!("ix://{MEMBER}/{seed}");
+            let destination = format!("ix://{MEMBER}/{reached}");
+            assert!(
+                report["paths"]
+                    .as_array()
+                    .expect("paths")
+                    .iter()
+                    .any(|path| {
+                        path["root"] == root && lineage_hops(path) == [destination.as_str()]
+                    }),
+                "{family} {direction} did not reach {reached}: {report}"
+            );
+        }
+    }
+    for (family, from, to) in [
+        (
+            "agent-ix/spec-objects-security:grants_permission",
+            "role",
+            "permission",
+        ),
+        (
+            "agent-ix/spec-objects-security:acts_on",
+            "permission",
+            "asset",
+        ),
+    ] {
+        for (direction, start, end) in [("forward", from, to), ("reverse", to, from)] {
+            let step = path_step("access", family, direction, &[start], &[end], &[]);
+            let output = run_lineage_query(&corpus, &revision, &["FIELD-DIAGNOSIS"], &[step]);
+            let diagnostics = String::from_utf8_lossy(&output.stderr);
+            assert_eq!(
+                output.status.code(),
+                Some(2),
+                "{family} {direction}: {diagnostics}"
+            );
+            assert!(output.stdout.is_empty());
+            assert!(
+                diagnostics
+                    .lines()
+                    .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+                    .any(|diagnostic| {
+                        diagnostic["kind"] == "PathQueryError"
+                            && diagnostic["code"] == "policy_refusal"
+                            && diagnostic["subject"] == "access"
+                    }),
+                "{family} {direction} did not report the access exclusion: {diagnostics}"
+            );
+        }
+    }
+    fs::remove_dir_all(corpus).expect("remove query fixture");
 }
 
 /// A scratch copy of the valid corpus with each `(file, from, to)` applied.
@@ -377,6 +1074,7 @@ fn a_missing_design_element_is_an_advisory_a_key_maps_off() {
 
 /// Implements: FR-013-AC-5, FR-013-AC-6, FR-013-AC-9, FR-014-AC-5, FR-014-AC-7.
 #[test]
+#[trace("FR-017-AC-4")]
 fn connections_and_classifications_list_both_views_with_their_record_keys() {
     let report = relations(&valid());
     let forward = "connection-carries-classification";
@@ -474,6 +1172,7 @@ fn the_opt_in_classification_checks_report_the_gaps() {
 
 /// Implements: FR-015-AC-6.
 #[test]
+#[trace("FR-017-AC-4")]
 fn deliveries_list_each_sink_kind_and_authored_processor() {
     let report = relations(&valid());
     for (relation, source, sinks) in [

@@ -2,13 +2,14 @@
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/k8DVhuYBR2)
 
-> Filament Module: tier-2 architecture ObjectTypes (api_endpoint, data_schema, queue, action, ui_component, rate_limit, interface, external_contract, extension_point, binary_format, part, port, connection, allocation)
+`spec-objects-architecture` is a Filament module for architecture declarations in Markdown.
 
-This is an Agent-IX Filament module loaded by [`quire-cli`](https://github.com/agent-ix/quire-cli) and [`quoin`](https://github.com/agent-ix/quoin). It provides tier-2 embedded `object_types` — a `manifest.yaml` plus per-kind authoring `skeletons/` used to author and validate Markdown spec artifacts.
+Use its skeletons to describe interfaces, system connections, and field
+lineage. Quire validates the declarations and queries their relationships.
 
 ## Installing quire-cli
 
-`@agent-ix` packages are published to public npm. Install the CLI globally:
+Install Quire CLI 0.58.0 or later for the path declarations in this module.
 
 ```bash
 npm install -g @agent-ix/quire-cli
@@ -18,20 +19,23 @@ See https://github.com/agent-ix/quire-cli#install for details.
 
 ## Install this module via npm
 
-This module is also published as a config-only npm package: `@agent-ix/spec-objects-architecture`.
-The package root **is** the Filament module (`manifest.yaml` + schemas/skeletons),
-so it works directly as a `--module` target or via quoin's `package:` source.
+The npm package root contains `manifest.yaml`, schemas, and skeletons.
+Install the architecture module and the modules that supply its vocabulary.
 
 ```bash
-npm install @agent-ix/spec-objects-architecture
+npm install @agent-ix/spec-objects-architecture @agent-ix/spec-objects-security \
+  @agent-ix/spec-artifacts-iso @agent-ix/spec-artifacts-process \
+  @agent-ix/spec-objects-business @agent-ix/spec-objects-safety
 ```
 
 ```bash
-# quoin — resolve the module from npm by name
-quoin plugin install package:@agent-ix/spec-objects-architecture
-
-# or point any tool at the installed package root
-quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-architecture
+quire validate 'spec/**/*.md' \
+  --module node_modules/@agent-ix/spec-objects-architecture \
+  --module node_modules/@agent-ix/spec-objects-security \
+  --module node_modules/@agent-ix/spec-artifacts-iso \
+  --module node_modules/@agent-ix/spec-artifacts-process \
+  --module node_modules/@agent-ix/spec-objects-business \
+  --module node_modules/@agent-ix/spec-objects-safety
 ```
 
 ## Object types provided
@@ -40,6 +44,9 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-archite
 |:-------|:--------|:------------|
 | API endpoint | `api_endpoint` | An HTTP endpoint surface: a required `Endpoint` section describing what it does plus its method/path routes, and an optional `2. API Contract` section for request/response/auth detail. |
 | Data schema | `data_schema` | A JSON-shaped record defined by a required `Schema` section holding a JSON Schema (draft 2020-12) code block. |
+| Data sink | `data_sink` | A destination such as a database, log, screen, or AI prompt. |
+| Data field | `data_field` | A field path within a schema, part, or sink. |
+| Field mapping | `field_mapping` | A copy, replica, transfer, or transform from one field to another. |
 | Queue | `queue` | A message queue defined by a required `Message Format` section holding an example JSON message payload (or its schema). |
 | Action | `action` | A discrete action/task defined by a required `Inputs` section listing every input it consumes, with type and source. |
 | UI component | `ui_component` | A frontend component defined by a required `Props` section enumerating every prop with name, type, and behavior. |
@@ -53,32 +60,21 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-archite
 | Connection | `connection` | A link between two ports: one row of a required `Connection` table naming its source and target ports, the optional multiplicity at each end, and its flow direction. |
 | Allocation | `allocation` | An allocation of an element to a part: one row of a required `Allocation` table naming the source element (an artifact id, or `<artifact id>/<member>` for an operation) and the target part. |
 
-## How this module is used
+## Use with Quire
 
-### With quoin (recommended)
-
-Install this module as a plugin, then author and review spec artifacts:
-
-```bash
-quoin plugin install path:../spec-objects-architecture
-quoin catalog list
-quoin write . --types api_endpoint,data_schema
-quoin review
-```
-
-See [quoin](https://github.com/agent-ix/quoin) for details.
-
-### With quire-cli directly
-
-Point `quire` at this module's package directory to fetch a skeleton, validate documents, or extract a document's structured body:
+From the repository root, point Quire at the module directory to look up an
+object schema.
 
 ```bash
 quire schema api_endpoint --module ./spec_objects_architecture
-quire validate spec/**/*.md --module ./spec_objects_architecture
-quire extract spec/upload-artifact.md --module ./spec_objects_architecture
 ```
 
-See [quire-cli#usage-instructions](https://github.com/agent-ix/quire-cli#usage-instructions) for details.
+For checkout validation, keep the provider roots in the npm example and use
+`./spec_objects_architecture` for the architecture root. Use the same roots
+with `quire relations --path-query` to traverse an immutable snapshot.
+
+Quoin's embedded installer requires FR-103 support to load this manifest.
+[Installer compatibility](spec/integration/IT-002-quoin-module-install.md)
 
 ## Contract assets
 
@@ -90,7 +86,7 @@ See [quire-cli#usage-instructions](https://github.com/agent-ix/quire-cli#usage-i
   `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
   them by hand; `make schemas-check` fails when they drift from the source.
 - `spec_objects_architecture/manifest.yaml` is written by hand: the semantic
-  block, the fifteen exported object types, the edge types, roles, required
+  block, the seventeen exported object types, the edge types, roles, required
   and design relations, construct declarations and Markdown extraction
   locators.
 - `spec_objects_architecture/skeletons/` contains one starter Markdown

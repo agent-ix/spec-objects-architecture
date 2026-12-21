@@ -28,9 +28,7 @@ refuse.
 
 ## Inputs
 
-- The rewritten skeletons `skeletons/<type>.md` (one per FR-004 object type;
-  the systems-model skeletons are governed by
-  [FR-007](./FR-007-systems-model-kinds.md)) and the
+- The skeletons `skeletons/<type>.md` (one per exported object type) and the
   alternate-form skeletons `skeletons/data_schema.sysml.md`,
   `skeletons/queue.sysml.md`, `skeletons/ui_component.sysml.md`.
 - The fixture corpus `tests/fixtures/`: `valid/` holds every table skeleton
@@ -38,7 +36,7 @@ refuse.
   clauses) plus synthetic positive documents; each `invalid/<case>/` holds the
   documents it changes or adds and an `expected-diagnostic.txt` naming the
   diagnostics they must raise.
-- The Quire CLI 0.57.0 and the upstream modules the corpus loads, pinned in
+- The Quire CLI and the upstream modules the corpus loads, pinned in
   `tools/package.json` (see Behavior).
 
 ## Outputs
@@ -60,7 +58,7 @@ refuse.
 - The `api_endpoint`, `data_schema`, `queue`, `action`, `ui_component`, and `interface` skeletons SHALL carry no `## Invariants` section, so the module ships both the clause-bearing and the clause-free availability state.
 - Each skeleton's frontmatter SHALL carry `object: <type name>` beside `type: <type name>`, because Quire runs the semantic layer (extraction and record validation) on the `object:` archetype of a document; a skeleton without it validates its headings only.
 - The manifest SHALL gain a `required: false` `section_body` locator for every `## Properties`, `## Invariants`, and `## Operations` section a skeleton introduces, so the section is asserted by the manifest and remains optional for existing artifacts.
-- Every skeleton `title` SHALL be an `Identifier` (`^[A-Za-z_][A-Za-z0-9_]*$`), distinct across the ten object types and outside the `KernelScalar` names, so a `Type` cell can name it. An alternate-form skeleton shares its table skeleton's `id` and `title` by intent — the two files declare one object — so uniqueness is measured over the ten declarations, not over the thirteen files.
+- A skeleton title used in a `Type` cell SHALL be an `Identifier` (`^[A-Za-z_][A-Za-z0-9_]*$`), distinct across declarations and outside the `KernelScalar` names. An alternate-form skeleton shares its table skeleton's `id` and `title` because the two forms declare one object.
 - Every `Type` cell that names another skeleton SHALL use that skeleton's `title`, so that under a bundle index built from the skeletons every non-kernel token resolves to `ix://agent-ix/spec-objects-architecture/type/<Title>` with no `semantic.unresolved-type` finding.
 - Every skeleton SHALL keep every H2 heading whose manifest locator is `required: true` for its type (`## Endpoint`, `## Schema`, `## Message Format`, `## Inputs`, `## Props`, `## Contract`, `## Layout`, `## Thresholds`).
 - No skeleton SHALL carry an H2 heading the manifest does not assert.
@@ -68,7 +66,7 @@ refuse.
 - Each negative case under `tests/fixtures/invalid/` SHALL fail `quire validate --okf --strict` over the valid corpus with a finding, on one of the case's own files, that carries each diagnostic its `expected-diagnostic.txt` names, covering at least: an api endpoint whose only operation declares no return (`semantic.record-invalid`), a data schema declaring operations (`semantic.record-invalid`), a queue without an identity row (`semantic.record-invalid`), an action declaring two operations (`semantic.record-invalid`), a ui component with an identity row (`semantic.record-invalid`), an external contract whose operations carry no `Post:` (`semantic.record-invalid`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
 - The module SHALL pin the Quire CLI (`@agent-ix/quire-cli`) and every upstream module the corpus loads to exact versions in `tools/package.json`, installed from public npm by `make modules`; the test tools are never part of the npm package.
 - If the Quire CLI is absent, then every test SHALL fail — not skip — with a message naming `make modules`, so that no matrix row can pass or be reported green without the engine under test.
-- Only a criterion this specification names as blocked SHALL be exempt from the previous rule, as an explicit expected failure naming the blocking issue. Today that is the record validation of a legacy-form artifact declaring `object:` (`agent-ix/quire-rs#391`, beside NFR-001-AC-2) and the naming half of FR-003-AC-6 (`agent-ix/quire-rs#221`, `agent-ix/quire-rs#394`).
+- Only a criterion this specification names as blocked SHALL be exempt from the previous rule, as an explicit expected failure naming the blocking issue. That exception covers record validation of a legacy-form artifact declaring `object:` (`agent-ix/quire-rs#391`, beside NFR-001-AC-2).
 
 ## Constraints
 
@@ -89,7 +87,7 @@ refuse.
 | FR-005-AC-5 | Every negative case fails strict corpus validation with each diagnostic its `expected-diagnostic.txt` names, and at least the cases listed in Behavior are present. | Test |
 | FR-005-AC-6 | Every skeleton's H2 set equals a subset of the headings the manifest asserts for its type and includes every `required: true` heading. | Test |
 | FR-005-AC-7 | The skeleton for each of the ten types has no placeholder token and every asserted section body is non-empty. | Test |
-| FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type`. | Test |
+| FR-005-AC-8 | Each skeleton title referenced by a `Type` cell matches the `Identifier` pattern, names one declaration, and is outside the `KernelScalar` vocabulary. Every skeleton's frontmatter carries `object` equal to `type`. | Inspection |
 | FR-005-AC-9 | The `action` skeleton extracts exactly one operation, the `api_endpoint` skeleton at least one operation carrying `returns`, and the `external_contract` skeleton at least one operation carrying a non-empty `post`. | Test |
 | FR-005-AC-10 | Retired (2026-12-20): the module no longer builds a bundle index; Quire builds one from the fixture corpus, one entry per declaration id. | Inspection |
 
