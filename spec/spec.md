@@ -43,10 +43,12 @@ share one authoritative definition of what the module activates against
 
 ### In Scope
 
-- The Module manifest (`spec_objects_architecture/manifest.yaml`) and the fourteen
+- The Module manifest (`spec_objects_architecture/manifest.yaml`) and the
   tier-2 architecture ObjectTypes it contributes, including the QSpec FR-152
   systems-model kinds `part`, `port`, `connection` and `allocation` with
   `construct:` declarations (FR-007).
+  [FR-017](./functional/FR-017-field-lineage.md) adds fields, mappings and
+  their location and connection relationships.
 - The functional requirement that the manifest activates idempotently against
   `filament-core-service`, and the integration test that verifies it.
 - The semantic-module contract (issue #8): a TypeSpec source importing
