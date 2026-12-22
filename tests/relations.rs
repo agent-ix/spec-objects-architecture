@@ -1154,6 +1154,7 @@ fn an_out_of_vocabulary_category_never_reaches_the_report() {
 }
 
 /// Implements: FR-013-AC-3, FR-013-AC-4.
+#[trace("FR-013-AC-3")]
 #[test]
 fn the_opt_in_classification_checks_report_the_gaps() {
     let opted = [
@@ -1166,8 +1167,28 @@ fn the_opt_in_classification_checks_report_the_gaps() {
     assert_eq!(connections.len(), 1, "{connections:?}");
     assert!(connections[0].contains("bare_link"));
     let classes = findings(&valid(), &opted, "classification-without-connection");
-    assert_eq!(classes.len(), 1, "{classes:?}");
-    assert!(classes[0].contains("CLASS-UNCARRIED"));
+    let class_ids: BTreeSet<&str> = classes
+        .iter()
+        .filter_map(|finding| {
+            [
+                "CLASS-UNCARRIED",
+                "CLASS-TURBINE-ID",
+                "CLASS-TURBINE-AGGREGATE",
+            ]
+            .into_iter()
+            .find(|id| finding.contains(&format!("nothing reaches '{id}' by 'carries'")))
+        })
+        .collect();
+    assert_eq!(classes.len(), 3, "{classes:?}");
+    assert_eq!(
+        class_ids,
+        BTreeSet::from([
+            "CLASS-UNCARRIED",
+            "CLASS-TURBINE-ID",
+            "CLASS-TURBINE-AGGREGATE"
+        ]),
+        "{classes:?}"
+    );
 }
 
 /// Implements: FR-015-AC-6.
@@ -1226,8 +1247,9 @@ fn deliveries_list_each_sink_kind_and_authored_processor() {
     }
 }
 
-/// Implements: FR-015-AC-7, FR-015-AC-9.
+/// Implements: FR-015-AC-9.
 #[test]
+#[trace("FR-015-AC-9")]
 fn flow_facts_carry_each_sink_as_authored() {
     let flow = report(&[(MEMBER, &valid())], &["--flow"]);
     let sinks = flow["facts"]["data_sink"].as_array().expect("sink facts");
@@ -1235,19 +1257,33 @@ fn flow_facts_carry_each_sink_as_authored() {
         .iter()
         .map(|fact| fact["id"].as_str().expect("id").to_string())
         .collect();
-    let mut expected: BTreeSet<String> = fs::read_dir(valid().join("spec/sinks"))
-        .expect("sinks")
-        .map(|entry| {
-            entry
-                .expect("entry")
-                .file_name()
-                .to_string_lossy()
-                .into_owned()
+    let corpus = valid();
+    let expected: BTreeSet<String> = support::files(&corpus.join("spec"))
+        .into_iter()
+        .filter(|path| path.extension().is_some_and(|extension| extension == "md"))
+        .filter_map(|path| {
+            let document = fs::read_to_string(corpus.join("spec").join(&path)).expect("document");
+            let frontmatter = document
+                .strip_prefix("---\n")
+                .and_then(|contents| contents.split_once("\n---\n"))
+                .map(|(frontmatter, _)| frontmatter)
+                .expect("document frontmatter");
+            if !frontmatter
+                .lines()
+                .any(|line| line.trim() == "object: data_sink")
+            {
+                return None;
+            }
+            Some(
+                frontmatter
+                    .lines()
+                    .find_map(|line| line.strip_prefix("id:").map(str::trim))
+                    .expect("data_sink fixture has id")
+                    .trim_matches('"')
+                    .to_string(),
+            )
         })
-        .filter(|name| name.starts_with("SINK-"))
-        .map(|name| name.trim_end_matches(".md").to_string())
         .collect();
-    expected.insert("sink_001".into());
     assert_eq!(ids, expected);
     let prompt = sinks
         .iter()
