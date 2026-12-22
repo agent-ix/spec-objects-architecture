@@ -1176,7 +1176,7 @@ fn the_opt_in_classification_checks_report_the_gaps() {
                 "CLASS-TURBINE-AGGREGATE",
             ]
             .into_iter()
-            .find(|id| finding.contains(id))
+            .find(|id| finding.contains(&format!("nothing reaches '{id}' by 'carries'")))
         })
         .collect();
     assert_eq!(classes.len(), 3, "{classes:?}");
@@ -1263,13 +1263,24 @@ fn flow_facts_carry_each_sink_as_authored() {
         .filter(|path| path.extension().is_some_and(|extension| extension == "md"))
         .filter_map(|path| {
             let document = fs::read_to_string(corpus.join("spec").join(&path)).expect("document");
-            (document.contains("type: data_sink") || document.contains("object: data_sink")).then(
-                || {
-                    path.file_stem()
-                        .expect("stem")
-                        .to_string_lossy()
-                        .into_owned()
-                },
+            let frontmatter = document
+                .strip_prefix("---\n")
+                .and_then(|contents| contents.split_once("\n---\n"))
+                .map(|(frontmatter, _)| frontmatter)
+                .expect("document frontmatter");
+            if !frontmatter
+                .lines()
+                .any(|line| line.trim() == "object: data_sink")
+            {
+                return None;
+            }
+            Some(
+                frontmatter
+                    .lines()
+                    .find_map(|line| line.strip_prefix("id:").map(str::trim))
+                    .expect("data_sink fixture has id")
+                    .trim_matches('"')
+                    .to_string(),
             )
         })
         .collect();
