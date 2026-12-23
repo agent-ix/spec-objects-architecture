@@ -2,6 +2,13 @@ manifest_version: 1.0.0
 name: spec-objects-architecture
 version: 0.5.0
 description: 'Filament module for architecture declarations, systems models, and field lineage'
+depends_on:
+- name: spec-artifacts-iso
+  version_range: ^0.3.0
+- name: spec-artifacts-process
+  version_range: ^0.3.0
+- name: spec-objects-business
+  version_range: ^0.12.0
 semantic:
   contract_version: 1.0.0
   package: agent-ix/spec-objects-architecture
