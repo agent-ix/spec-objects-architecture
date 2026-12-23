@@ -90,8 +90,9 @@ report. M1 reports this and denies nothing; denial is M2.
   [FR-012](./FR-012-software-safety-class-assignment.md), so a corpus without data-flow modelling draws no finding. A project
   turns either check on.
 - The no-finding claim above holds for a corpus that loads `agent-ix/spec-objects-security`, the owner of the
-  `data_classification` vocabulary; with it absent and no `data_classification` document, quire-rs reports
-  `trace:undeclared-relation-vocabulary`, which is separate from the `off` keys.
+  `data_classification` vocabulary. With it absent, quire-rs drops both relations at load, because no loaded type declares
+  `regulatedCategories`: `quire relations` exits 1 naming each dropped relation and reports no
+  `trace:undeclared-relation-vocabulary` advisory.
 - With the quire-rs FR-084 change routed through PLAT-1441, `quire relations --json` SHALL list, for each connection, its
   `carries` targets together with each target's `regulatedCategories` where the report contains it, and a gap row for each
   connection with no `carries` edge.
