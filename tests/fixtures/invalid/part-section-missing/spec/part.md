@@ -4,7 +4,7 @@ title: "ScoringEngine"
 type: part
 object: part
 ---
-<!-- part authoring skeleton (spec-objects-architecture). Fill every section
+<!-- part authoring template (spec-objects-architecture). Fill every section
      with substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: part, object: part. The
        frontmatter `id` is the part's declaration key; the `title` is its

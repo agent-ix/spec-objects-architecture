@@ -35,7 +35,7 @@ queries use Quire CLI 0.58.0 with engine 0.72.0 and explicit module roots.
 ## Inputs
 
 The module directory `spec_objects_architecture/` from this branch, containing
-`manifest.yaml`, `schemas/`, and `skeletons/`.
+`manifest.yaml`, `schemas/`, and `templates/`.
 
 ## Test Procedure
 

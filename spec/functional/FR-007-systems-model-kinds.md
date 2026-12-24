@@ -56,7 +56,7 @@ data rather than a hard-coded kind list.
   `Allocation` and the closed enums `PortDirection` and
   `ConnectionDirection`, and the `Interface` feature members, emitted per
   [FR-002](./FR-002-emitted-json-schemas.md).
-- Skeletons `skeletons/part.md`, `port.md`, `connection.md` and
+- Templates `templates/part.md`, `port.md`, `connection.md` and
   `allocation.md`.
 - Edge verbs `owned_by`, `typed_by`, `connects`, `allocates`, `allocated_to`
   and roles `systems-part`, `systems-port`, `systems-interface`; the verb
@@ -64,7 +64,7 @@ data rather than a hard-coded kind list.
 - The `crosses` edge verb for a connection's optional trust-boundary targets,
   specified by [FR-014](./FR-014-connection-crosses-trust-boundary.md).
 - The `interface` `features` locator and a `## Features` table in
-  `skeletons/interface.md`.
+  `templates/interface.md`.
 
 ## Behavior
 
@@ -89,9 +89,9 @@ data rather than a hard-coded kind list.
 - Each of `part`, `port`, `connection` and `allocation` SHALL author its members as one row of one table under an H2 named for the kind, extracted by one required `table_row` locator asserting the column header and `min_rows: 1`.
 - The `connection` table SHALL carry `Source`, `Source Multiplicity`, `Target`, `Target Multiplicity` and `Direction` columns.
 - A systems table's first column SHALL NOT be a quire-rs FR-075 model-table key.
-- Every skeleton cell that names a declaration SHALL name it by artifact `id`, or name a member of one as `<artifact id>/<member>`.
-- Every systems skeleton id SHALL be a word id per [FR-003](./FR-003-semantic-manifest-contract.md) (QSpec #86 TC-197).
-- Each systems skeleton SHALL validate with zero errors, its record carrying every FR-152 member of its kind.
+- Every template cell that names a declaration SHALL name it by artifact `id`, or name a member of one as `<artifact id>/<member>`.
+- Every systems template id SHALL be a word id per [FR-003](./FR-003-semantic-manifest-contract.md) (QSpec #86 TC-197).
+- Each systems template SHALL validate with zero errors, its record carrying every FR-152 member of its kind.
 - The `connection` object type SHALL admit `carries: [data_classification]` and `crosses: [trust_boundary]` in `allowed_links`, beside `connects` and `realizes_requirement`; [FR-013](./FR-013-connection-carries-data-classification.md) and [FR-014](./FR-014-connection-crosses-trust-boundary.md) specify the edges. Both are relationships and not record keys, so `fields` stays forbidden and `Connection.json` is unchanged.
 
 ## Constraints
@@ -109,13 +109,13 @@ data rather than a hard-coded kind list.
 | FR-007-AC-3 | Each of `part`, `port`, `connection` and `allocation` has exactly one body locator: a required `table_row` under its H2 asserting its columns and `min_rows: 1`, whose first column is not an FR-075 table key. | Test |
 | FR-007-AC-4 | The manifest's FR-035 violations name no `construct` path, a `*` reference or an unknown member state is refused, every construct binds its FR-208 meaning id, and every `references` entry names a declared member and only declared roles. | Test |
 | FR-007-AC-5 | The declared systems edge verbs and three roles are present, `interface` carries `systems-interface`, and the systems kinds' `allowed_links` use those verbs plus `realizes_requirement` ([FR-010](./FR-010-design-realization-edge.md)); `connection` additionally admits `carries` ([FR-013](./FR-013-connection-carries-data-classification.md)) and `crosses` ([FR-014](./FR-014-connection-crosses-trust-boundary.md)). The verbs take declared roles or `*`, and `realizes_requirement` takes only `FR` and `NFR`. | Test |
-| FR-007-AC-6 | Each systems skeleton carries its column header, has an underscore id, and `quire.extract` yields one row with one cell per column, each reference cell an artifact id or `<artifact id>/<member>`. | Test |
-| FR-007-AC-7 | `quire validate` on each systems skeleton reports zero errors, and its record, read with `quire extract --semantic` in the fixture corpus, carries every FR-152 member of its kind. | Test |
-| FR-007-AC-8 | Renaming a systems skeleton's H2 fails with the required locator missing, and reordering its columns fails with a column mismatch. | Test |
+| FR-007-AC-6 | Each systems template carries its column header, has an underscore id, and `quire.extract` yields one row with one cell per column, each reference cell an artifact id or `<artifact id>/<member>`. | Test |
+| FR-007-AC-7 | `quire validate` on each systems template reports zero errors, and its record, read with `quire extract --semantic` in the fixture corpus, carries every FR-152 member of its kind. | Test |
+| FR-007-AC-8 | Renaming a systems template's H2 fails with the required locator missing, and reordering its columns fails with a column mismatch. | Test |
 | FR-007-AC-9 | An interface record with only fields, one with only operations, and one with both validates against `Interface.json` with its `featureOrder`; one without `featureOrder` fails; the construct declares `fields` and `operations` optional, `featureOrder` required, and no rule. | Test |
 | FR-007-AC-10 | The manifest declares the `specializes` edge type (structural, inverse `generalizes`); `interface` admits `specializes: [interface]`; the construct declares `supertypes` optional; every construct's `references` entry in this module names one of filament-core-data FR-142's reference members; an interface document with a `specializes` relationship extracts that edge with no `disallowed-edge-type` warning, while an `owned_by` relationship draws one. | Test |
-| FR-007-AC-11 | The `interface` object type declares the required `features` locator under `Features` asserting `Feature \| Kind` and `min_rows: 1`; the interface skeleton's `## Features` table has one row per operation it declares, in declaration order, each of `Kind` `operation`; `quire validate` on it reports zero errors and its record's `featureOrder` lists those names in row order; removing the section fails with the required locator missing. | Test |
-| FR-007-AC-12 | `semantic.mappings` declares `generalization`; extracting an interface skeleton carrying a `specializes` relationship raises no `semantic.feature-not-extractable` diagnostic and yields the `specializes` edge; a manifest copy with `generalization` dropped from `mappings` makes that same extraction raise `semantic.feature-not-extractable` naming `generalization`. | Test |
+| FR-007-AC-11 | The `interface` object type declares the required `features` locator under `Features` asserting `Feature \| Kind` and `min_rows: 1`; the interface template's `## Features` table has one row per operation it declares, in declaration order, each of `Kind` `operation`; `quire validate` on it reports zero errors and its record's `featureOrder` lists those names in row order; removing the section fails with the required locator missing. | Test |
+| FR-007-AC-12 | `semantic.mappings` declares `generalization`; extracting an interface template carrying a `specializes` relationship raises no `semantic.feature-not-extractable` diagnostic and yields the `specializes` edge; a manifest copy with `generalization` dropped from `mappings` makes that same extraction raise `semantic.feature-not-extractable` naming `generalization`. | Test |
 
 ## Dependencies
 

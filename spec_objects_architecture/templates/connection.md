@@ -9,7 +9,7 @@ relationships:
   - target: "BOUND-INTERNET"
     type: "crosses"
 ---
-<!-- connection authoring skeleton (spec-objects-architecture). Fill every
+<!-- connection authoring template (spec-objects-architecture). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: connection, object:

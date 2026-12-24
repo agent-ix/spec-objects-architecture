@@ -4,7 +4,7 @@ title: "ArtifactRecord"
 type: data_schema
 object: data_schema
 ---
-<!-- data_schema authoring skeleton, alternate Properties form. Declares exactly
+<!-- data_schema authoring template, alternate Properties form. Declares exactly
      the same fields as data_schema.md, authored as one ```sysml``` fence
      instead of the typed table (FR-005-AC-2). One artifact carries one form;
      the alternate is a separate file, never a second block in the same

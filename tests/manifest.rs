@@ -74,7 +74,7 @@ fn specializing_interface() -> PathBuf {
 #[test]
 #[trace("FR-003-AC-6")]
 fn an_unknown_semantic_key_is_refused_naming_it() {
-    let document = module().join("skeletons/queue.md");
+    let document = module().join("templates/queue.md");
     let control = module_copy("control", &manifest());
     let output = validate(&control, &document);
     assert!(

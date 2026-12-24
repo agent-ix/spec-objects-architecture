@@ -3,7 +3,7 @@ id: SR-014
 title: "Gap analysis — PLAT-277 F1 optional record keys (PR #42)"
 type: SpecReview
 analysis: gap-analysis
-scope: "agent-ix/spec-objects-architecture; spec/functional/FR-009-optional-sections-optional-keys.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/tests.md, tests/"
+scope: "agent-ix/spec-objects-architecture; spec/functional/FR-009-optional-sections-optional-keys.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/tests.md, tests/"
 review_set: subset
 ---
 # SR-014: Gap analysis — PLAT-277 F1 optional record keys (PR #42)

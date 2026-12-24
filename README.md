@@ -4,7 +4,7 @@
 
 `spec-objects-architecture` is a Filament module for architecture declarations in Markdown.
 
-Use its skeletons to describe interfaces, system connections, and field
+Use its templates to describe interfaces, system connections, and field
 lineage. Quire validates the declarations and queries their relationships.
 
 ## Installing quire-cli
@@ -19,7 +19,7 @@ See https://github.com/agent-ix/quire-cli#install for details.
 
 ## Install this module via npm
 
-The npm package root contains `manifest.yaml`, schemas, and skeletons.
+The npm package root contains `manifest.yaml`, schemas, and templates.
 Install the architecture module and the modules that supply its vocabulary.
 
 ```bash
@@ -89,7 +89,7 @@ Quoin's embedded installer requires FR-103 support to load this manifest.
   block, the seventeen exported object types, the edge types, roles, required
   and design relations, construct declarations and Markdown extraction
   locators.
-- `spec_objects_architecture/skeletons/` contains one starter Markdown
+- `spec_objects_architecture/templates/` contains one starter Markdown
   artifact per exported type, plus a `<type>.sysml.md` alternate Properties
   form for `data_schema`, `queue` and `ui_component`.
 
@@ -111,8 +111,8 @@ make pack           # npm pack --dry-run
 synthetic corpus in `valid/` (one member, `example-org/example-kb`) with
 `quire validate --okf --strict` and expects no findings; each case in
 `invalid/<case>/` replaces or adds a few of those files and must raise every
-diagnostic its `expected-diagnostic.txt` names. `skeletons` checks that every
-exported type ships a skeleton, that each validates alone and in the corpus,
+diagnostic its `expected-diagnostic.txt` names. `templates` checks that every
+exported type ships a template, that each validates alone and in the corpus,
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the valid corpus.
 `relations` checks what `quire relations --json` reports for the design,

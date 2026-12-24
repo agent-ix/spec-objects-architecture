@@ -4,7 +4,7 @@ title: "BatchScoringAllocation"
 type: allocation
 object: allocation
 ---
-<!-- allocation authoring skeleton (spec-objects-architecture). Fill every
+<!-- allocation authoring template (spec-objects-architecture). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: allocation, object:

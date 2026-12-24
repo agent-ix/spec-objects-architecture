@@ -4,7 +4,7 @@ title: "EndpointReturningUnknownRecord"
 type: api_endpoint
 object: api_endpoint
 ---
-<!-- Refused: the return names a token no skeleton of this module declares (FR-006-AC-5). -->
+<!-- Refused: the return names a token no template of this module declares (FR-006-AC-5). -->
 # [unresolved_001] EndpointReturningUnknownRecord
 
 ## Endpoint
