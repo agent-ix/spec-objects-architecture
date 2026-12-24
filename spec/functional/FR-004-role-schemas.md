@@ -120,4 +120,4 @@ handled by a manifest version bump, not by widening a rule.
 
 - **Upstream**: semantic-core FR-031 (`ix://agent-ix/filament-core-data/FR-031`)
 - **Build**: [FR-002](./FR-002-emitted-json-schemas.md) emits these models
-- **Downstream**: [FR-005](./FR-005-executable-skeletons.md), [FR-006](./FR-006-architecture-lowerings.md); `agent-ix/quire-contract-ir#52` and `agent-ix/filament-core-data#36` read these schemas as fixtures
+- **Downstream**: [FR-005](./FR-005-executable-templates.md), [FR-006](./FR-006-architecture-lowerings.md); `agent-ix/quire-contract-ir#52` and `agent-ix/filament-core-data#36` read these schemas as fixtures

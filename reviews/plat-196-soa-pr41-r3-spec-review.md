@@ -3,7 +3,7 @@ id: SR-018
 title: "Spec review r3 — FR-008, FR-002-CON-4, FR-005-AC-10 and tests.md at e164b70 (PR #41)"
 type: SpecReview
 analysis: base
-scope: "agent-ix/spec-objects-architecture; PR #41 diff origin/main...e164b70: spec/functional/FR-002-emitted-json-schemas.md, FR-004-role-schemas.md, FR-005-executable-skeletons.md, FR-006-architecture-lowerings.md, FR-008-record-key-sections.md, spec/functional/index.md, spec/spec.md, spec/tests.md, spec/usecase/US-001-declare-architecture-objects-against-semantic-core.md, plan/Plan-001-semantic-data-schemas/tasks/Task-010-consumer-boundaries.md"
+scope: "agent-ix/spec-objects-architecture; PR #41 diff origin/main...e164b70: spec/functional/FR-002-emitted-json-schemas.md, FR-004-role-schemas.md, FR-005-executable-templates.md, FR-006-architecture-lowerings.md, FR-008-record-key-sections.md, spec/functional/index.md, spec/spec.md, spec/tests.md, spec/usecase/US-001-declare-architecture-objects-against-semantic-core.md, plan/Plan-001-semantic-data-schemas/tasks/Task-010-consumer-boundaries.md"
 review_set: subset
 ---
 # SR-018: Spec review r3 — FR-008, FR-002-CON-4, FR-005-AC-10 and tests.md at e164b70 (PR #41)

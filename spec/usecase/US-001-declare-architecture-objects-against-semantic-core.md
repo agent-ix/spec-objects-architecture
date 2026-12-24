@@ -38,14 +38,14 @@ only, not test cases and not verification criteria.
 
 ### US-001-EX-1: An interface contract extracts to typed operations
 
-- **Given** the `interface` skeleton whose `## Operations` subsections declare `prepare_ip_query` and `score_ip_batch`
+- **Given** the `interface` template whose `## Operations` subsections declare `prepare_ip_query` and `score_ip_batch`
 - **When** Quire extracts it under this module
 - **Then** the record carries one `OperationDecl` per subsection with typed params and returns, and validates against the shipped `Interface.json`
 
 ### US-001-EX-2: An endpoint names the record it returns
 
 - **Given** an `api_endpoint` artifact whose operation returns the `data_schema` titled `ArtifactRecord`
-- **When** Quire resolves the artifact under a bundle index built from the module's skeletons
+- **When** Quire resolves the artifact under a bundle index built from the module's templates
 - **Then** the return `TypeRef` targets `ix://agent-ix/spec-objects-architecture/type/ArtifactRecord` with no unresolved-type finding
 
 ### US-001-EX-3: A rate limit with no thresholds is refused
@@ -58,7 +58,7 @@ only, not test cases and not verification criteria.
 
 Approaches discussed: hand-authoring one JSON Schema per type; generating the
 schemas from a TypeSpec package that imports `@agent-ix/semantic-core`;
-deriving the schemas from the skeletons. Only the TypeSpec route keeps one
+deriving the schemas from the templates. Only the TypeSpec route keeps one
 source for the grammar and its vocabulary; it is the route the authoring
 contract on the ticket already names, and the route the sibling business
 module took.
@@ -75,7 +75,7 @@ and non-functional requirements.
 
 Upstream: semantic-core on npmjs, the module-manifest schema
 with the `semantic` block, Quire with `extract_semantic`. Downstream:
-the frontends that read this module's skeletons as fixtures.
+the frontends that read this module's templates as fixtures.
 
 ## Priority and Risk (Informative)
 
@@ -96,5 +96,5 @@ Traces to [StR-001](../stakeholder/StR-001-module-activation.md); implemented
 by [FR-002](../functional/FR-002-emitted-json-schemas.md),
 [FR-003](../functional/FR-003-semantic-manifest-contract.md),
 [FR-004](../functional/FR-004-role-schemas.md),
-[FR-005](../functional/FR-005-executable-skeletons.md), and
+[FR-005](../functional/FR-005-executable-templates.md), and
 [FR-006](../functional/FR-006-architecture-lowerings.md).

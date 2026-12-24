@@ -7,7 +7,7 @@ target/
 # truth is the inner spec_* dir). Never committed.
 /manifest.yaml
 /schemas/
-/skeletons/
+/templates/
 
 # git worktrees created for ticket branches
 .worktrees/

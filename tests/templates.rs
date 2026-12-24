@@ -1,11 +1,11 @@
-//! The shipped skeletons are valid documents of this module.
+//! The shipped templates are valid documents of this module.
 //!
-//! - Each exported object type ships `skeletons/<type>.md`; `data_schema`,
+//! - Each exported object type ships `templates/<type>.md`; `data_schema`,
 //!   `queue` and `ui_component` also ship a `<type>.sysml.md` alternate.
-//! - Each skeleton validates alone with no error.
-//! - The valid corpus holds each table skeleton, so the strict corpus run
+//! - Each template validates alone with no error.
+//! - The valid corpus holds each table template, so the strict corpus run
 //!   validates it. Quire reports every `ocl` clause as carried unchecked, so
-//!   the corpus carries the four clause-bearing skeletons with their clauses
+//!   the corpus carries the four clause-bearing templates with their clauses
 //!   as checked `filament` clauses; each of them, as shipped, validates in the
 //!   corpus with no other finding.
 //! - Each `<type>.sysml.md` validates under `--strict` in place of its table
@@ -28,7 +28,7 @@ const CLAUSE_BEARING: [&str; 4] = [
 const ALTERNATES: [&str; 3] = ["data_schema", "queue", "ui_component"];
 const UNCHECKED_CLAUSE: &str = "semantic.clause-language-unchecked";
 
-/// The `data_schema` skeleton's comment names its type by an `ix://` URI in
+/// The `data_schema` template's comment names its type by an `ix://` URI in
 /// this module's own package. Quire reads it as a link and, in a corpus of
 /// more than one document, reports it as a dangling reference; the corpus
 /// copy names the namespace in words instead.
@@ -37,13 +37,13 @@ const DATA_SCHEMA_URI: (&str, &str) = (
     "the type namespace of spec-objects-architecture, so an",
 );
 
-fn skeleton_dir() -> PathBuf {
-    root().join("spec_objects_architecture/skeletons")
+fn template_dir() -> PathBuf {
+    root().join("spec_objects_architecture/templates")
 }
 
-fn skeletons() -> Vec<String> {
-    let mut names: Vec<String> = fs::read_dir(skeleton_dir())
-        .expect("skeletons/")
+fn templates() -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(template_dir())
+        .expect("templates/")
         .map(|entry| {
             entry
                 .expect("entry")
@@ -91,8 +91,8 @@ fn ocl_as_filament(text: &str) -> String {
 
 /// Implements: FR-005-AC-1, FR-007-AC-1.
 #[test]
-fn every_exported_type_ships_a_skeleton_and_the_alternates_are_the_field_bearing_types() {
-    let names = skeletons();
+fn every_exported_type_ships_a_template_and_the_alternates_are_the_field_bearing_types() {
+    let names = templates();
     let tables: Vec<String> = names
         .iter()
         .filter(|name| !name.ends_with(".sysml.md"))
@@ -110,14 +110,14 @@ fn every_exported_type_ships_a_skeleton_and_the_alternates_are_the_field_bearing
 
 /// Implements: FR-005-AC-1, FR-007-AC-7, FR-012-AC-15.
 #[test]
-fn every_skeleton_validates_alone_with_no_error() {
+fn every_template_validates_alone_with_no_error() {
     let own = root().join("spec_objects_architecture");
     let mut failures = Vec::new();
-    for name in skeletons() {
-        let path = skeleton_dir().join(&name);
+    for name in templates() {
+        let path = template_dir().join(&name);
         let mut runs = vec![module_args()];
         if name == "part.md" {
-            // The part skeleton also validates against this module alone.
+            // The part template also validates against this module alone.
             runs.push(vec!["--module".into(), own.display().to_string()]);
         }
         for modules in runs {
@@ -147,10 +147,10 @@ fn every_skeleton_validates_alone_with_no_error() {
 
 /// Implements: FR-005-AC-1, FR-007-AC-7.
 #[test]
-fn the_valid_corpus_holds_each_table_skeleton() {
+fn the_valid_corpus_holds_each_table_template() {
     for kind in exports() {
         let shipped =
-            fs::read_to_string(skeleton_dir().join(format!("{kind}.md"))).expect("skeleton");
+            fs::read_to_string(template_dir().join(format!("{kind}.md"))).expect("template");
         let corpus = fs::read_to_string(fixtures().join("valid/spec").join(format!("{kind}.md")))
             .unwrap_or_else(|e| panic!("valid/spec/{kind}.md: {e}"));
         let expected = if CLAUSE_BEARING.contains(&kind.as_str()) {
@@ -164,23 +164,23 @@ fn the_valid_corpus_holds_each_table_skeleton() {
         };
         assert!(
             corpus == expected,
-            "valid/spec/{kind}.md differs from the skeleton"
+            "valid/spec/{kind}.md differs from the template"
         );
     }
 }
 
 /// Implements: FR-005-AC-1.
 #[test]
-fn each_clause_bearing_skeleton_validates_in_the_corpus_with_its_clauses_unchecked() {
+fn each_clause_bearing_template_validates_in_the_corpus_with_its_clauses_unchecked() {
     let mut failures = Vec::new();
     for kind in CLAUSE_BEARING {
-        let corpus = scratch(&format!("skeleton-{kind}"));
+        let corpus = scratch(&format!("template-{kind}"));
         copy_tree(&fixtures().join("valid"), &corpus);
         fs::copy(
-            skeleton_dir().join(format!("{kind}.md")),
+            template_dir().join(format!("{kind}.md")),
             corpus.join("spec").join(format!("{kind}.md")),
         )
-        .expect("swap in the skeleton");
+        .expect("swap in the template");
         let findings = corpus_findings(&validate(&corpus).lines, &corpus);
         let unchecked = findings
             .iter()
@@ -200,16 +200,16 @@ fn each_clause_bearing_skeleton_validates_in_the_corpus_with_its_clauses_uncheck
 
 /// Implements: FR-005-AC-2.
 #[test]
-fn each_sysml_skeleton_validates_in_place_of_its_table_form() {
+fn each_sysml_template_validates_in_place_of_its_table_form() {
     let mut failures = Vec::new();
     for kind in ALTERNATES {
         let corpus = scratch(&format!("sysml-{kind}"));
         copy_tree(&fixtures().join("valid"), &corpus);
         fs::copy(
-            skeleton_dir().join(format!("{kind}.sysml.md")),
+            template_dir().join(format!("{kind}.sysml.md")),
             corpus.join("spec").join(format!("{kind}.md")),
         )
-        .expect("swap in the sysml skeleton");
+        .expect("swap in the sysml template");
         let findings = corpus_findings(&validate(&corpus).lines, &corpus);
         if !findings.is_empty() {
             failures.push(format!("{kind}.sysml.md:\n  {}", findings.join("\n  ")));

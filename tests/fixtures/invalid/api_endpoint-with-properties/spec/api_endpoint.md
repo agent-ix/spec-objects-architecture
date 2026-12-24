@@ -4,7 +4,7 @@ title: "ArtifactUploadEndpoint"
 type: api_endpoint
 object: api_endpoint
 ---
-<!-- api_endpoint authoring skeleton (spec-objects-architecture). Fill every
+<!-- api_endpoint authoring template (spec-objects-architecture). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: api_endpoint, object: api_endpoint.

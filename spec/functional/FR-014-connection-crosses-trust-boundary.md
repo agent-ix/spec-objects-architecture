@@ -28,7 +28,7 @@ A connection states which trust boundaries it crosses. This edge is independent 
 - `quire relations --json` SHALL report each connection's crossing targets and include the target boundary's selected `trust_level` record key, alongside the `carries` relation and its selected `regulatedCategories` key.
 - A connection without a `crosses` edge SHALL validate without a crossing finding at default severities.
 - The crossing relation report SHALL not require any connection to cross a boundary; its check is off by default.
-- The connection skeleton SHALL show a `type: crosses` relationship whose target is a `trust_boundary`.
+- The connection template SHALL show a `type: crosses` relationship whose target is a `trust_boundary`.
 - A combined fixture with connection `CONN-PORTAL-LAB`, a `carries` edge to `CLASS-PHI` with `regulated_categories: [health]`, and a `crosses` edge to `BOUND-INTERNET` with `trust_level: untrusted` SHALL report both targets.
 - The combined fixture's report SHALL contain no rule finding or denial.
 - No classification, crossing, or trust level is inferred.
@@ -42,7 +42,7 @@ A connection states which trust boundaries it crosses. This edge is independent 
 | FR-014-AC-3 | A connection crossing to an `asset` fails with `disallowed-edge-target` naming `crosses`, the target id and `asset`; a missing target fails as dangling and names the target id. | Test |
 | FR-014-AC-4 | A connection with no crossing validates with no `connection-crosses-trust-boundary` finding at default severities. | Test |
 | FR-014-AC-5 | `quire relations --json` reports a connection's `crosses` target with its `trust_level` record key. | Test |
-| FR-014-AC-6 | The connection skeleton uses a `crosses` relationship targeting a `trust_boundary`. | Test |
+| FR-014-AC-6 | The connection template uses a `crosses` relationship targeting a `trust_boundary`. | Test |
 | FR-014-AC-7 | The combined `CONN-PORTAL-LAB` fixture reports `carries → CLASS-PHI` with `regulatedCategories: [health]` and `crosses → BOUND-INTERNET` with `trust_level: untrusted`, with no finding or denial. | Test |
 
 ## Dependencies

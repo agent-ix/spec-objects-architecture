@@ -4,7 +4,7 @@ title: "ArtifactIngestQueue"
 type: queue
 object: queue
 ---
-<!-- queue authoring skeleton, alternate Properties form. Declares exactly the
+<!-- queue authoring template, alternate Properties form. Declares exactly the
      same fields as queue.md, authored as one ```sysml``` fence instead of the
      typed table (FR-005-AC-2). One artifact carries one form; the alternate is
      a separate file, never a second block in the same artifact. -->

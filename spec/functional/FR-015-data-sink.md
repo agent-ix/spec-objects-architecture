@@ -103,7 +103,7 @@ module derives none. A connection that carries nothing and delivers to a sink is
 - The object type `data_sink`, exported, with `data_schema` `schemas/DataSink.json` and `frontmatter_schema_ref`
   `schemas/DataSinkFrontmatter.json`.
 - TypeSpec models `DataSink` and `DataSinkFrontmatter` and the closed enums `SinkKind` and `ProcessorAgreement`.
-- The skeleton `skeletons/data_sink.md`.
+- The template `templates/data_sink.md`.
 - The edge verb `delivers_to` in `edge_types`.
 - `delivers_to: [data_sink]` in the `allowed_links` of `connection` and `part`, and `carries: [data_classification]` on `data_sink`.
 
@@ -144,11 +144,11 @@ module derives none. A connection that carries nothing and delivers to a sink is
 - With the fact fixture loaded, a connection with no `delivers_to` edge SHALL have a `facts.connection` entry (the fixture's path starts at `connection`) whose `edges` hold no `delivers_to`, and SHALL add no entry to `facts.data_sink`; it SHALL NOT be defaulted to a sink kind.
 - The module SHALL issue no denial itself; denial is the work of the `flow_rules` the security module ships (`agent-ix/spec-objects-security` FR-025) and the engine evaluates.
 
-### Skeleton, schema and manifest consistency
+### Template, schema and manifest consistency
 
-- The skeleton `skeletons/data_sink.md` SHALL validate with zero errors under [FR-005](./FR-005-executable-skeletons.md), SHALL state `kind` and `processor_agreement`, and SHALL name the optional fields in its contract comment without supplying a value for any of them beyond what the required fields need. The skeleton SHALL NOT state `processor_agreement: covered`.
+- The template `templates/data_sink.md` SHALL validate with zero errors under [FR-005](./FR-005-executable-templates.md), SHALL state `kind` and `processor_agreement`, and SHALL name the optional fields in its contract comment without supplying a value for any of them beyond what the required fields need. The template SHALL NOT state `processor_agreement: covered`.
 - The `data_sink` object type SHALL be exported in `semantic.exports`, and the manifest `description` SHALL list it.
-- The enums, the frontmatter schema, the record schema, the `yield_pattern` locators and the skeleton SHALL state the same keys and the same two value lists. `make schemas-check` SHALL pass.
+- The enums, the frontmatter schema, the record schema, the `yield_pattern` locators and the template SHALL state the same keys and the same two value lists. `make schemas-check` SHALL pass.
 - No file of the module SHALL list a region code, a purpose or a role id as a default.
 
 ## Constraints
@@ -156,7 +156,7 @@ module derives none. A connection that carries nothing and delivers to a sink is
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
 | FR-015-CON-1 | The module SHALL use generic terms (regulated data, processor agreement, trust boundary). | Design | Inspection |
-| FR-015-CON-2 | The module SHALL name no paywalled standard in any heading, description, example, skeleton or fixture. | Design | Inspection |
+| FR-015-CON-2 | The module SHALL name no paywalled standard in any heading, description, example, template or fixture. | Design | Inspection |
 | FR-015-CON-3 | The module SHALL NOT compute, fill in or rewrite a `kind`, a `processor_agreement`, a region or a `delivers_to` edge in any file. | Design | Inspection |
 | FR-015-CON-4 | The module SHALL add no engine code, no Python rule and no hard-coded sink list, because `flow_rules` is the only new engine kind. | Scope | Inspection |
 
@@ -177,8 +177,8 @@ These criteria carry the sink-side share of the ticket's draft criteria a to j; 
 | FR-015-AC-9 | (No inference, draft criterion g.) With the fact fixture loaded, a corpus with connections but no `delivers_to` edge and no `data_sink` document yields a `facts.connection` entry for each connection, with no `delivers_to` edge, and an empty `facts.data_sink`. In a corpus mixing sinks, connections with and without `delivers_to`, and sinks that omit optional fields, `facts.data_sink` contains exactly the declared sink documents, their `fields` equal the authored values, and omitted fields are absent and not defaulted; a connection with no `delivers_to` edge has no such edge in `facts.connection` and creates no entry in `facts.data_sink`. A corpus with no connection `carries` edge yields no `carries` edge in its facts. No sink, kind, agreement, region or edge appears in the report unless a document states it. | Test |
 | FR-015-AC-10 | (Report determinism and exit, draft criteria h and i.) With a `flow_rules` fixture rule in the test corpus that denies the AC-6 sink, `quire relations --flow --json` over the seeded sink model gives byte-identical output across two runs, and `--strict` exits 1 when the model yields a denial and 0 when it yields none. | Test |
 | FR-015-AC-11 | (Severity, draft criterion j.) On the AC-6 model with two fixture `flow_rules` entries in the test corpus that each deny the sink, `--severity trace:<rule>=warning` for both rules reports both denials as warnings and `quire validate` exits 0; lowering only one of them leaves an error and a non-zero exit. | Test |
-| FR-015-AC-12 | (Skeleton and consistency.) `skeletons/data_sink.md` validates with zero errors, states `kind` and `processor_agreement` and no `covered` value, names the optional fields in its contract comment; the exports, manifest description, enums, both schemas, locators and skeleton state the same keys and the same two value lists; no file of the module lists a default region, purpose or role id. | Test |
-| FR-015-AC-13 | (Rights.) No heading, description, example, skeleton or fixture added by this requirement names a paywalled standard, and no file computes or defaults a `kind`, `processor_agreement`, region or `delivers_to` edge. | Inspection |
+| FR-015-AC-12 | (Template and consistency.) `templates/data_sink.md` validates with zero errors, states `kind` and `processor_agreement` and no `covered` value, names the optional fields in its contract comment; the exports, manifest description, enums, both schemas, locators and template state the same keys and the same two value lists; no file of the module lists a default region, purpose or role id. | Test |
+| FR-015-AC-13 | (Rights.) No heading, description, example, template or fixture added by this requirement names a paywalled standard, and no file computes or defaults a `kind`, `processor_agreement`, region or `delivers_to` edge. | Inspection |
 
 Draft criteria a, b and f (the rule outcome, the protecting control and the load failures other than an out-of-enum value) are owned by quire-rs FR-096 and `agent-ix/spec-objects-security` FR-025, which also owns the starter rules and every rule-level denial outcome, including the fixtures for draft criteria c, d and g. This requirement does not depend on FR-025. It owns the structural sink and fact criteria: the facts and edges of the sink model (AC-6, AC-7, AC-9, the sink-side share of c, d and g) and the validation and typed-record criteria (AC-1 to AC-5, AC-12, AC-13). It also owns draft criteria e for sink enums (AC-8), h and i (AC-10) and j (AC-11), all tested with fixture rules in its own corpus.
 
@@ -194,6 +194,6 @@ Draft criteria a, b and f (the rule outcome, the protecting control and the load
 
 ## Dependencies
 
-- **Upstream**: [FR-002](./FR-002-emitted-json-schemas.md), [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-skeletons.md), [FR-007](./FR-007-systems-model-kinds.md), [FR-009](./FR-009-optional-sections-optional-keys.md), [FR-013](./FR-013-connection-carries-data-classification.md); `agent-ix/spec-objects-security` FR-023; quire-rs FR-058 and FR-096; quire-cli FR-044
+- **Upstream**: [FR-002](./FR-002-emitted-json-schemas.md), [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-templates.md), [FR-007](./FR-007-systems-model-kinds.md), [FR-009](./FR-009-optional-sections-optional-keys.md), [FR-013](./FR-013-connection-carries-data-classification.md); `agent-ix/spec-objects-security` FR-023; quire-rs FR-058 and FR-096; quire-cli FR-044
 - **Sibling**: PLAT-1532 (FR-014, the crossing edge)
 - **Downstream**: PLAT-1535, PLAT-1537, PLAT-1538, PLAT-1540, PLAT-1541 (waits on QSL-1900), PLAT-1479

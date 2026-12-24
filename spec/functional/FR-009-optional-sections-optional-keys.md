@@ -61,4 +61,4 @@ not refused as `semantic.record-invalid` for a key it was allowed to omit.
 
 ## Dependencies
 
-- **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-skeletons.md)
+- **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-templates.md)

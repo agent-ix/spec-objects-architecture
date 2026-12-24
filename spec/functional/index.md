@@ -11,7 +11,7 @@ description: "Index of artifacts in this directory."
 * [FR-002: Emit the module's JSON Schemas from a TypeSpec package importing semantic-core](./FR-002-emitted-json-schemas.md)
 * [FR-003: Declare the semantic-module contract in the manifest](./FR-003-semantic-manifest-contract.md)
 * [FR-004: Give every architecture object type a role-distinct declaration schema](./FR-004-role-schemas.md)
-* [FR-005: Make every skeleton an executable typed fixture](./FR-005-executable-skeletons.md)
+* [FR-005: Make every template an executable typed fixture](./FR-005-executable-templates.md)
 * [FR-006: Fix the three architecture-specific lowerings the module owns](./FR-006-architecture-lowerings.md)
 * [FR-007: Declare the systems-model kinds as object types with construct declarations](./FR-007-systems-model-kinds.md)
 * [FR-008: Author the optional record keys as Markdown sections](./FR-008-record-key-sections.md)
