@@ -4,7 +4,7 @@ title: "ArtifactUploadRateLimit"
 type: rate_limit
 object: rate_limit
 ---
-<!-- rate_limit authoring skeleton (spec-objects-architecture). Fill every
+<!-- rate_limit authoring template (spec-objects-architecture). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: rate_limit, object: rate_limit.

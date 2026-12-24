@@ -4,7 +4,7 @@ title: "VerifyArtifactChecksum"
 type: action
 object: action
 ---
-<!-- action authoring skeleton (spec-objects-architecture). Fill every section
+<!-- action authoring template (spec-objects-architecture). Fill every section
      with substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: action, object: action.
      - "## Operations" (H2): Action.json admits EXACTLY ONE operation — an

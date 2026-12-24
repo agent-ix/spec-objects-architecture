@@ -448,18 +448,18 @@ fn a_sink_record_carries_its_authored_frontmatter() {
 
 /// Implements: FR-005-AC-2, FR-005-CON-2.
 #[test]
-fn table_and_sysml_skeletons_extract_to_identical_fields() {
+fn table_and_sysml_templates_extract_to_identical_fields() {
     for kind in ["data_schema", "queue", "ui_component"] {
         let table = semantic(kind);
         let corpus = scratch(&format!("records-{kind}"));
         copy_tree(&fixtures().join("valid"), &corpus);
         fs::copy(
             root()
-                .join("spec_objects_architecture/skeletons")
+                .join("spec_objects_architecture/templates")
                 .join(format!("{kind}.sysml.md")),
             corpus.join(spec(kind)),
         )
-        .expect("swap in the sysml skeleton");
+        .expect("swap in the sysml template");
         let fence = clean(extract_semantic(&corpus, &spec(kind)), kind);
         let _ = fs::remove_dir_all(&corpus);
         assert_eq!(table["fieldsForm"], json!("table"), "{kind}");

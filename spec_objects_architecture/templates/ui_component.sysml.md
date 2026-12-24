@@ -4,7 +4,7 @@ title: "ArtifactTable"
 type: ui_component
 object: ui_component
 ---
-<!-- ui_component authoring skeleton, alternate Properties form. Declares
+<!-- ui_component authoring template, alternate Properties form. Declares
      exactly the same props as ui_component.md, authored as one ```sysml```
      fence instead of the typed table (FR-005-AC-2). One artifact carries one
      form; the alternate is a separate file, never a second block in the same

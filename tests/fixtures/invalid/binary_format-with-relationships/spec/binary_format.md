@@ -4,7 +4,7 @@ title: "IndexMetadataBlock"
 type: binary_format
 object: binary_format
 ---
-<!-- binary_format authoring skeleton (spec-objects-architecture). Fill
+<!-- binary_format authoring template (spec-objects-architecture). Fill
      every section with substantive content. Contract (manifest
      body_extraction asserts):
      - Frontmatter MUST carry id, title, type: binary_format,

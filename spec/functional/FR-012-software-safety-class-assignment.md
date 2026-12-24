@@ -55,7 +55,7 @@ The part-level class is used by the `field_consistency` check below and by nothi
 
 ### No derivation, no default
 
-The module **SHALL NOT** supply a default class, and no check, skeleton or example in the module fills one in. A part with none of
+The module **SHALL NOT** supply a default class, and no check, template or example in the module fills one in. A part with none of
 the three fields is "unassigned" and its record carries none of the three keys. An assigned class without a rationale or without an
 assigner is invalid and is not downgraded to unassigned. That the named person is who they say is the concern of the signed git
 history of the file, not of this module.
@@ -88,7 +88,7 @@ The module **SHALL** report `trace:class-below-owner` for a part that states a s
 naming both parts and both values as written.
 
 The owner is read from the part's authored `owned_by` frontmatter relationship, and only from it. A part's `## Part` table `Owner`
-cell ([FR-007](./FR-007-systems-model-kinds.md)) is a record member; the engine derives no edge from it and the part skeleton writes
+cell ([FR-007](./FR-007-systems-model-kinds.md)) is a record member; the engine derives no edge from it and the part template writes
 no `owned_by` relationship, so a part that states its owner only in the table is not compared. A project that wants the check authors
 the `owned_by` relationship beside the table, naming the same owner.
 
@@ -114,7 +114,7 @@ These entries land after the engine accepts them (quire-rs FR-090 and FR-091).
 | FR-012-AC-8 | A system part and an item part owned by it, carrying different classes, both validate; no module file computes one from the other. | Test |
 | FR-012-AC-9 | The manifest declares the `vocabulary` entry `part-class-in-vocabulary` with `check: undeclared-class-value` stated above, and no file of the module lists a class value. | Test |
 | FR-012-AC-10 | With the ISO module loaded, a part stating `software_safety_class: class-9` or `Class-1` yields one `trace:undeclared-class-value` finding (the quire-rs FR-091 `vocabulary` rule) naming the part, the field and the value, whether or not the part is allocated to any requirement; a part stating a value in the carried vocabulary yields none. | Test |
-| FR-012-AC-11 | The `part` skeleton validates, names the three optional fields in its contract comment, and carries none of them. | Test |
+| FR-012-AC-11 | The `part` template validates, names the three optional fields in its contract comment, and carries none of them. | Test |
 | FR-012-AC-12 | The `part` object type references, through `frontmatter_schema_ref`, a self-contained open `PartFrontmatter` schema with no `$ref` that declares only the three properties as plain strings; over a corpus in which every part is unassigned and the ISO module is loaded, the merged corpus yields no `trace:undeclared-relation-vocabulary` finding for `requirement-class-below-allocated-part`, `part-class-in-vocabulary` or `part-needs-class`. | Test |
 | FR-012-AC-13 | The manifest declares the `field_consistency` entry `requirement-class-below-allocated-part` with `check: class-below-part` and the path stated above; over a fixture corpus with the ISO module loaded, a requirement stating a lower class than the part it reaches through an `allocation` yields `trace:class-below-part`, and a matching or higher requirement yields nothing. | Test |
 | FR-012-AC-14 | The manifest declares the `required_fields` entry `part-needs-class` with `check: unassigned-class` and `grammar_severity` key `trace:unassigned-class` set to `off`; with the key enabled an unassigned part yields `trace:unassigned-class`, and by default it yields nothing. | Test |

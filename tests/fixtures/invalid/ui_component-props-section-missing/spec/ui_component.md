@@ -4,7 +4,7 @@ title: "ArtifactTable"
 type: ui_component
 object: ui_component
 ---
-<!-- ui_component authoring skeleton (spec-objects-architecture). Fill every
+<!-- ui_component authoring template (spec-objects-architecture). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: ui_component, object: ui_component.
