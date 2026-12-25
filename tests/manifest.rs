@@ -202,3 +202,27 @@ fn the_declared_dependencies_load_the_module() {
         "depends_on is not the three declared modules"
     );
 }
+
+/// The one type of this module that another module's risk, control or incident
+/// can name through the `assessable` role.
+#[test]
+#[trace("FR-018-AC-1")]
+fn only_a_part_can_be_assessed() {
+    let manifest = fs::read_to_string(root().join("spec_objects_architecture/manifest.yaml"))
+        .expect("manifest.yaml");
+    assert!(
+        manifest.contains("\n  assessable: { description: "),
+        "the role"
+    );
+    let carriers: Vec<&str> = manifest
+        .split("\n- name: ")
+        .skip(1)
+        .filter(|entry| {
+            entry
+                .lines()
+                .any(|line| line.starts_with("  roles: ") && line.contains("assessable"))
+        })
+        .filter_map(|entry| entry.lines().next())
+        .collect();
+    assert_eq!(carriers, ["part"]);
+}

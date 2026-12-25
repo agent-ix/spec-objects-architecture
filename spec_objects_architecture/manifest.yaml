@@ -72,6 +72,7 @@ roles:
   systems-part: { description: "A systems-model part (QSpec FR-152 Part)." }
   systems-port: { description: "A systems-model port owned by a part (QSpec FR-152 Port)." }
   systems-interface: { description: "An interface a systems port is typed by (QSpec FR-152 Interface)." }
+  assessable: { description: "A record that a control, policy, risk, incident or exception can be about." }
 archetypes: []
 grammars: []
 # FR-010: the design relations. Each requirement kind is asked for a part,
@@ -700,7 +701,7 @@ object_types:
 # (filament-core-service FR-035 CR-004). Meaning ids come from
 # agent-ix/quire-specification#86 (FR-208).
 - name: part
-  roles: [systems-part]
+  roles: [systems-part, assessable]
   frontmatter_schema_ref: schemas/PartFrontmatter.json
   allowed_links:
     owned_by: ["*"]
