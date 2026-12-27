@@ -1,0 +1,76 @@
+{
+  "thresholds": [
+    {
+      "limit": 60,
+      "metric": "uploads",
+      "on_exceeded": {
+        "behavior": "sliding window",
+        "retry_after": true,
+        "status": 429
+      },
+      "scope": "per_token",
+      "window": "1m"
+    },
+    {
+      "limit": 5368709120,
+      "metric": "uploaded_bytes",
+      "on_exceeded": {
+        "behavior": "resets at the top of the hour",
+        "retry_after": true,
+        "status": 429
+      },
+      "scope": "per_token",
+      "window": "1h"
+    },
+    {
+      "limit": 1000,
+      "metric": "concurrent_streams",
+      "on_exceeded": {
+        "behavior": "the gateway sheds load",
+        "retry_after": false,
+        "status": 503
+      },
+      "scope": "global",
+      "window": "1m"
+    }
+  ],
+  "clauses": [
+    {
+      "language": "filament",
+      "clauseId": "ExcessRequestIsRefusedNotQueued",
+      "sourceSpan": {
+        "sourceIdentity": "ix://example-org/example-kb/spec",
+        "path": "spec/rate_limit.md",
+        "startLine": 41,
+        "startColumn": 1,
+        "endLine": 43,
+        "endColumn": 4
+      }
+    },
+    {
+      "language": "filament",
+      "clauseId": "RetryAfterAccompaniesEveryRefusal",
+      "sourceSpan": {
+        "sourceIdentity": "ix://example-org/example-kb/spec",
+        "path": "spec/rate_limit.md",
+        "startLine": 47,
+        "startColumn": 1,
+        "endLine": 49,
+        "endColumn": 4
+      }
+    },
+    {
+      "language": "filament",
+      "clauseId": "GlobalLimitDominatesPerTokenLimit",
+      "sourceSpan": {
+        "sourceIdentity": "ix://example-org/example-kb/spec",
+        "path": "spec/rate_limit.md",
+        "startLine": 53,
+        "startColumn": 1,
+        "endLine": 55,
+        "endColumn": 4
+      }
+    }
+  ],
+  "throttles": []
+}

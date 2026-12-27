@@ -1,0 +1,104 @@
+{
+  "fields": [
+    {
+      "name": "artifact_id",
+      "type": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "UUID"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "identity": true
+    },
+    {
+      "name": "digest",
+      "type": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "String"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "constraints": [
+        {
+          "kind": "PatternConstraint",
+          "value": {
+            "keyword": "pattern",
+            "regex": "^[a-f0-9]{64}$",
+            "dialect": "ecma-262"
+          }
+        }
+      ]
+    },
+    {
+      "name": "size_bytes",
+      "type": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Integer"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "constraints": [
+        {
+          "kind": "MinConstraint",
+          "value": {
+            "keyword": "min",
+            "value": {
+              "kind": "number",
+              "value": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "content_type",
+      "type": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "String"
+        },
+        "multiplicity": {
+          "lower": 0,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      }
+    },
+    {
+      "name": "created_at",
+      "type": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Timestamp"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      }
+    }
+  ],
+  "clauses": [],
+  "relations": []
+}

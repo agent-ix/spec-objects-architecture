@@ -1,0 +1,174 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "operation": "upload_artifact",
+      "path": "/artifacts"
+    },
+    {
+      "method": "GET",
+      "operation": "get_artifact",
+      "path": "/artifacts/{artifact_id}"
+    },
+    {
+      "method": "GET",
+      "operation": "stream_artifact_content",
+      "path": "/artifacts/{artifact_id}/content"
+    }
+  ],
+  "operations": [
+    {
+      "name": "upload_artifact",
+      "params": [
+        {
+          "name": "content",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Bytes"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "NonEmptyConstraint",
+              "value": {
+                "keyword": "nonEmpty"
+              }
+            }
+          ]
+        },
+        {
+          "name": "declared_digest",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "String"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "PatternConstraint",
+              "value": {
+                "keyword": "pattern",
+                "regex": "^[a-f0-9]{64}$",
+                "dialect": "ecma-262"
+              }
+            }
+          ]
+        },
+        {
+          "name": "content_type",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "String"
+            },
+            "multiplicity": {
+              "lower": 0,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          }
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "SemanticId",
+          "value": "ix://example-org/example-kb/type/data_schema_001"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "pre": [],
+      "post": []
+    },
+    {
+      "name": "get_artifact",
+      "params": [
+        {
+          "name": "artifact_id",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "UUID"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          }
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "SemanticId",
+          "value": "ix://example-org/example-kb/type/data_schema_001"
+        },
+        "multiplicity": {
+          "lower": 0,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "pre": [],
+      "post": []
+    },
+    {
+      "name": "stream_artifact_content",
+      "params": [
+        {
+          "name": "artifact_id",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "UUID"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          }
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Bytes"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "pre": [],
+      "post": []
+    }
+  ],
+  "clauses": [],
+  "relations": [],
+  "requires": []
+}

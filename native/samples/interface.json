@@ -1,0 +1,219 @@
+{
+  "associated_types": [
+    {
+      "multiplicity": {
+        "lower": 1,
+        "ordered": false,
+        "unique": false,
+        "upper": 1
+      },
+      "target": {
+        "kind": "KernelScalar",
+        "value": "Bytes"
+      }
+    }
+  ],
+  "fields": [],
+  "operations": [
+    {
+      "name": "prepare_ip_query",
+      "params": [
+        {
+          "name": "query_vector",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Bytes"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "NonEmptyConstraint",
+              "value": {
+                "keyword": "nonEmpty"
+              }
+            }
+          ]
+        },
+        {
+          "name": "dimension",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Integer"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "MinConstraint",
+              "value": {
+                "keyword": "min",
+                "value": {
+                  "kind": "number",
+                  "value": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Bytes"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "pre": [],
+      "post": []
+    },
+    {
+      "name": "score_ip_candidate",
+      "params": [
+        {
+          "name": "prepared_query",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Bytes"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "NonEmptyConstraint",
+              "value": {
+                "keyword": "nonEmpty"
+              }
+            }
+          ]
+        },
+        {
+          "name": "candidate_payload",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Bytes"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "NonEmptyConstraint",
+              "value": {
+                "keyword": "nonEmpty"
+              }
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Decimal"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        },
+        "decimal": {
+          "precision": 18,
+          "scale": 9
+        }
+      },
+      "pre": [],
+      "post": []
+    },
+    {
+      "name": "score_ip_batch",
+      "params": [
+        {
+          "name": "prepared_query",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Bytes"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "NonEmptyConstraint",
+              "value": {
+                "keyword": "nonEmpty"
+              }
+            }
+          ]
+        },
+        {
+          "name": "candidate_payloads",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Bytes"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "ordered": true,
+              "unique": false
+            }
+          }
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Decimal"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "ordered": true,
+          "unique": false
+        },
+        "decimal": {
+          "precision": 18,
+          "scale": 9
+        }
+      },
+      "pre": [],
+      "post": []
+    }
+  ],
+  "featureOrder": [],
+  "clauses": [],
+  "relations": []
+}
