@@ -1,1 +1,29 @@
-{}
+{
+  "sourceEnd": {
+    "type": "ix://example-org/example-kb/planner_query_out",
+    "multiplicity": {
+      "lower": 1,
+      "upper": 1,
+      "ordered": false,
+      "unique": false
+    }
+  },
+  "targetEnd": {
+    "type": "ix://example-org/example-kb/score_query_in",
+    "multiplicity": {
+      "lower": 1,
+      "upper": 1,
+      "ordered": false,
+      "unique": false
+    }
+  },
+  "flowDirection": "source-to-target",
+  "sourceSpan": {
+    "sourceIdentity": "ix://example-org/example-kb/spec",
+    "path": "spec/connection.md",
+    "startLine": 43,
+    "startColumn": 1,
+    "endLine": 43,
+    "endColumn": 72
+  }
+}
