@@ -1,0 +1,34 @@
+{
+  "providers": {
+    "module": [
+      "node_modules/@agent-ix/semantic-core/generated/json-schema",
+      "tools/node_modules/@agent-ix/spec-artifacts-iso/schemas",
+      "tools/node_modules/@agent-ix/spec-artifacts-process/schemas",
+      "tools/node_modules/@agent-ix/spec-objects-business/schemas"
+    ],
+    "compiler": [
+      "packages/semantic-core/relation-carrier/generated/json-schema"
+    ]
+  },
+  "samples": {
+    "object_types": {
+      "api_endpoint": { "record": "native/samples/api_endpoint.json" },
+      "data_schema": { "record": "native/samples/data_schema.json" },
+      "data_field": { "record": "native/samples/data_field.json" },
+      "field_mapping": { "record": "native/samples/field_mapping.json" },
+      "data_sink": { "record": "native/samples/data_sink.json" },
+      "queue": { "record": "native/samples/queue.json" },
+      "action": { "record": "native/samples/action.json" },
+      "ui_component": { "record": "native/samples/ui_component.json" },
+      "interface": { "record": "native/samples/interface.json" },
+      "external_contract": { "record": "native/samples/external_contract.json" },
+      "extension_point": { "record": "native/samples/extension_point.json" },
+      "binary_format": { "record": "native/samples/binary_format.json" },
+      "rate_limit": { "record": "native/samples/rate_limit.json" },
+      "part": { "record": "native/samples/part.json" },
+      "port": { "record": "native/samples/port.json" },
+      "connection": { "record": "native/samples/connection.json" },
+      "allocation": { "record": "native/samples/allocation.json" }
+    }
+  }
+}

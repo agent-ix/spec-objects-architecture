@@ -1,0 +1,177 @@
+{
+  "provider": "ix://example-org/example-kb/identity_service",
+  "versioning": {
+    "breaking_change_signal": "internal API version header",
+    "scheme": "header"
+  },
+  "operations": [
+    {
+      "name": "authenticate",
+      "params": [
+        {
+          "name": "tenant_id",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "UUID"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          }
+        },
+        {
+          "name": "username",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "String"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "MinLengthConstraint",
+              "value": {
+                "keyword": "minLength",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "password",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "String"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "MinLengthConstraint",
+              "value": {
+                "keyword": "minLength",
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Boolean"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "pre": [],
+      "post": [
+        {
+          "language": "filament",
+          "clauseId": "CredentialValidationIsFailClosed"
+        }
+      ]
+    },
+    {
+      "name": "lookup_user",
+      "params": [
+        {
+          "name": "tenant_id",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "UUID"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          }
+        },
+        {
+          "name": "user_id",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "UUID"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          }
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "JsonObject"
+        },
+        "multiplicity": {
+          "lower": 0,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "pre": [],
+      "post": [
+        {
+          "language": "filament",
+          "clauseId": "TenantIsTheIsolationBoundary"
+        }
+      ]
+    }
+  ],
+  "clauses": [
+    {
+      "language": "filament",
+      "clauseId": "CredentialValidationIsFailClosed",
+      "sourceSpan": {
+        "sourceIdentity": "ix://example-org/example-kb/spec",
+        "path": "spec/external_contract.md",
+        "startLine": 73,
+        "startColumn": 1,
+        "endLine": 75,
+        "endColumn": 4
+      }
+    },
+    {
+      "language": "filament",
+      "clauseId": "TenantIsTheIsolationBoundary",
+      "sourceSpan": {
+        "sourceIdentity": "ix://example-org/example-kb/spec",
+        "path": "spec/external_contract.md",
+        "startLine": 79,
+        "startColumn": 1,
+        "endLine": 81,
+        "endColumn": 4
+      }
+    }
+  ],
+  "relations": []
+}

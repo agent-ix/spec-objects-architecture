@@ -1,0 +1,11 @@
+{
+  "sourceEnd": {
+    "type": "ix://example-org/example-kb/planner_query_out",
+    "multiplicity": { "lower": 1, "upper": 1, "ordered": false, "unique": false }
+  },
+  "targetEnd": {
+    "type": "ix://example-org/example-kb/score_query_in",
+    "multiplicity": { "lower": 1, "upper": 1, "ordered": false, "unique": false }
+  },
+  "flowDirection": "source-to-target"
+}

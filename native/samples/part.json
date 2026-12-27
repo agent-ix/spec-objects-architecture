@@ -1,0 +1,15 @@
+{
+  "owner": "ix://example-org/example-kb/search_service",
+  "declaredType": {
+    "target": {
+      "kind": "SemanticId",
+      "value": "ix://example-org/example-kb/type/quant_scoring_engine"
+    }
+  },
+  "multiplicity": {
+    "lower": 1,
+    "upper": 1,
+    "ordered": false,
+    "unique": false
+  }
+}

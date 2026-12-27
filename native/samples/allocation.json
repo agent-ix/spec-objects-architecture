@@ -1,0 +1,4 @@
+{
+  "sourceElement": "ix://example-org/example-kb/quant_codec/score_ip_batch",
+  "targetElement": "ix://example-org/example-kb/scoring_engine"
+}

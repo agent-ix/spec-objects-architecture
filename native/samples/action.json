@@ -1,0 +1,89 @@
+{
+  "operations": [
+    {
+      "name": "verify_artifact_checksum",
+      "params": [
+        {
+          "name": "artifact_id",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "UUID"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          }
+        },
+        {
+          "name": "declared_digest",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "String"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "PatternConstraint",
+              "value": {
+                "keyword": "pattern",
+                "regex": "^[a-f0-9]{64}$",
+                "dialect": "ecma-262"
+              }
+            }
+          ]
+        },
+        {
+          "name": "content_stream",
+          "type": {
+            "target": {
+              "kind": "KernelScalar",
+              "value": "Bytes"
+            },
+            "multiplicity": {
+              "lower": 1,
+              "upper": 1,
+              "ordered": false,
+              "unique": false
+            }
+          },
+          "constraints": [
+            {
+              "kind": "NonEmptyConstraint",
+              "value": {
+                "keyword": "nonEmpty"
+              }
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "target": {
+          "kind": "KernelScalar",
+          "value": "Boolean"
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        }
+      },
+      "pre": [],
+      "post": []
+    }
+  ],
+  "clauses": [],
+  "relations": [],
+  "triggers": []
+}
