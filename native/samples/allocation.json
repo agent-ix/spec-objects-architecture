@@ -1,12 +1,4 @@
 {
   "sourceElement": "ix://example-org/example-kb/quant_codec/score_ip_batch",
-  "targetElement": "ix://example-org/example-kb/scoring_engine",
-  "sourceSpan": {
-    "sourceIdentity": "ix://example-org/example-kb/spec",
-    "path": "spec/allocation.md",
-    "startLine": 30,
-    "startColumn": 1,
-    "endLine": 30,
-    "endColumn": 48
-  }
+  "targetElement": "ix://example-org/example-kb/scoring_engine"
 }

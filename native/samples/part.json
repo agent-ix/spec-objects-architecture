@@ -11,13 +11,5 @@
     "upper": 1,
     "ordered": false,
     "unique": false
-  },
-  "sourceSpan": {
-    "sourceIdentity": "ix://example-org/example-kb/spec",
-    "path": "spec/part.md",
-    "startLine": 35,
-    "startColumn": 1,
-    "endLine": 35,
-    "endColumn": 49
   }
 }
