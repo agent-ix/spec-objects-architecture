@@ -15,7 +15,7 @@
   "files": [
     "manifest.yaml",
     "schemas/",
-    "skeletons/",
+    "templates/",
     "README.md",
     "LICENSE"
   ],

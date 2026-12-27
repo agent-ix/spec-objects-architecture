@@ -4,7 +4,7 @@ title: "RendererRegistryExtension"
 type: extension_point
 object: extension_point
 ---
-<!-- extension_point authoring skeleton (spec-objects-architecture). Fill
+<!-- extension_point authoring template (spec-objects-architecture). Fill
      every section with substantive content. Contract (manifest
      body_extraction asserts):
      - Frontmatter MUST carry id, title, type: extension_point,

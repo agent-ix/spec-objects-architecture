@@ -4,7 +4,7 @@ title: "IdentityServiceContract"
 type: external_contract
 object: external_contract
 ---
-<!-- external_contract authoring skeleton (spec-objects-architecture). Fill
+<!-- external_contract authoring template (spec-objects-architecture). Fill
      every section with substantive content. Contract (manifest
      body_extraction asserts):
      - Frontmatter MUST carry id, title, type: external_contract,

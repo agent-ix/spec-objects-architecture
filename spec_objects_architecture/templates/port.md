@@ -4,7 +4,7 @@ title: "ScoreQueryPort"
 type: port
 object: port
 ---
-<!-- port authoring skeleton (spec-objects-architecture). Fill every section
+<!-- port authoring template (spec-objects-architecture). Fill every section
      with substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: port, object: port. The
        frontmatter `id` is the port's declaration key; the `title` is its

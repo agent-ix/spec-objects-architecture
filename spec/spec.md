@@ -35,7 +35,7 @@ Filament Module that contributes tier-2 architecture ObjectTypes. Architecture
 specs need extractable graph entities for API endpoints, data schemas, queues,
 actions, UI components, interfaces, external contracts, extension points,
 binary formats, and rate limits; this module ships those ObjectTypes (with
-their skeletons and schemas) so that authors, reviewers, and agent generators
+their templates and schemas) so that authors, reviewers, and agent generators
 share one authoritative definition of what the module activates against
 `filament-core`.
 
@@ -54,11 +54,11 @@ share one authoritative definition of what the module activates against
 - The semantic-module contract (issue #8): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per declared type
   shipped under `spec_objects_architecture/schemas/`, the manifest `semantic`
-  block with reference-form `data_schema`, and the skeletons rewritten as
+  block with reference-form `data_schema`, and the templates rewritten as
   executable typed fixtures with negative counterparts.
 - The authored Markdown form of every optional record key, adopted from quoin
   FR-122 (FR-008): the manifest names the `relationships` and `record-sections`
-  mapping tokens and the skeletons carry the sections.
+  mapping tokens and the templates carry the sections.
 - The architecture-specific lowerings this module owns: `interface`
   `contract_yaml` to `OperationDecl[]`, the `data_schema` `schema_json` fence
   registering its record as a `TypeRef` target, and `api_endpoint` operation
@@ -86,7 +86,7 @@ share one authoritative definition of what the module activates against
   this module adopts the authored forms in FR-008.
 - Improving the diagnostic a bare `pattern: <regex>` earns:
   `agent-ix/quire-rs#397`. The reader accepts `pattern: /<regex>/` — the
-  skeletons use that form — but answers `semantic.unknown-constraint-keyword`
+  templates use that form — but answers `semantic.unknown-constraint-keyword`
   for the unslashed spelling, which names neither the true cause nor the form
   it wants, and then drops the whole `fields` key. The wording is the
   neighbour's to fix; nothing here is authored around it.
@@ -126,7 +126,7 @@ share one authoritative definition of what the module activates against
 `spec-objects-architecture` is a data-only npm package that publishes a
 Filament Module: a manifest declaring the tier-2 ObjectTypes for technical
 architecture modelling, the JSON Schemas emitted from TypeSpec on
-`@agent-ix/semantic-core`, and skeletons. It ships no runtime code. The
+`@agent-ix/semantic-core`, and templates. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which
 registers the declared archetypes, object types, grammars, and artifact types.
 
@@ -134,7 +134,7 @@ registers the declared archetypes, object types, grammars, and artifact types.
 
 The Filament platform (which activates and serves the contributed
 ObjectTypes), spec authors (who model architecture using them), and agents
-(which author artifacts from the shipped skeletons and schemas).
+(which author artifacts from the shipped templates and schemas).
 
 ## Requirements Architecture
 
@@ -144,7 +144,7 @@ through the maintainer's story of declaring those types against semantic-core
 (`usecase/`) to the functional requirements (`functional/`): FR-001 activates
 the manifest against `filament-core`; FR-002 emits the schemas; FR-003
 declares the semantic contract in the manifest; FR-004 fixes each type's
-role-distinct schema; FR-005 makes the skeletons executable fixtures; FR-006
+role-distinct schema; FR-005 makes the templates executable fixtures; FR-006
 fixes the three architecture-specific lowerings; FR-007 declares the systems-model
 kinds; FR-008 authors the optional record keys as Markdown sections; FR-009 keeps a
 declaration key optional where its source section is; FR-010 declares the

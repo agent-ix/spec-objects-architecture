@@ -11,7 +11,7 @@ The Filament platform, spec authors, and agents **SHALL** obtain extractable gra
 
 ## Rationale
 
-Spec authors and agents are accountable for producing valid, machine-extractable architecture artifacts. Without a shared set of tier-2 object types and the skeletons and schemas to produce them, each consumer would reinvent the entity model, and Module activation against filament-core could not register a consistent set of contributions. A single Module supplying these object types preserves consistency across the platform.
+Spec authors and agents are accountable for producing valid, machine-extractable architecture artifacts. Without a shared set of tier-2 object types and the templates and schemas to produce them, each consumer would reinvent the entity model, and Module activation against filament-core could not register a consistent set of contributions. A single Module supplying these object types preserves consistency across the platform.
 
 ## Validation Criteria
 
