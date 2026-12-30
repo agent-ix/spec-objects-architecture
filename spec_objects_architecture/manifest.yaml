@@ -154,16 +154,24 @@ traceability:
     direction: outgoing
     check: mapping-without-reclassification
     record_keys: [status, owner, rationale, evidence]
+  # A design element can be a record of a module that builds on this one, such as
+  # a system or a pipeline, so `to` names no kind: a kind counts when its module
+  # lets it author the verb. `none_of` keeps out the other kinds of this module,
+  # and a dangling edge passes no `to_require` (quire-rs FR-105).
   - name: fr-has-design-element
     from: FR
     edges: [realizes_requirement]
-    to: [part, connection, ADR]
+    to: []
+    to_require:
+    - {field: type, none_of: &not_a_design_element [api_endpoint, data_schema, data_sink, data_field, field_mapping, queue, action, ui_component, interface, external_contract, extension_point, binary_format, rate_limit, port, allocation]}
     direction: incoming
     check: requirement-without-design
   - name: nfr-has-design-element
     from: NFR
     edges: [realizes_requirement]
-    to: [part, connection, ADR]
+    to: []
+    to_require:
+    - {field: type, none_of: *not_a_design_element}
     direction: incoming
     check: nfr-without-design
   # FR-016: a requirement a control is linked to (`satisfies` from the requirement,

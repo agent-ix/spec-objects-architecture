@@ -1,0 +1,8 @@
+manifest_version: 1.0.0
+name: spec-objects-architecture-test-design-kinds
+version: 0.1.0
+description: 'Test-only stand-in for a type of another module that realizes a requirement. Never packed.'
+object_types:
+- name: test_system
+  allowed_links:
+    realizes_requirement: [FR, NFR]
