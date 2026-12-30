@@ -54,22 +54,30 @@ that realize it and a gap when there are none. The engine knows no name below; t
 - The module SHALL declare `realizes_requirement` with its inverse in `edge_types`, so a design
   element authors `realizes_requirement` toward a requirement, and a requirement may author
   `requirement_realized_by` toward the element without editing it (quire-rs FR-041).
-- The module SHALL declare these relations, each `direction: incoming`, `edges: [realizes_requirement]`
-  and `to: [part, connection, ADR]`, with distinct `name` and `check` tokens:
+- The module SHALL declare these relations, each `direction: incoming`, `edges: [realizes_requirement]`,
+  `to: []` and the `to_where` below, with distinct `name` and `check` tokens:
   `fr-has-design-element` (`from: FR`, `check: requirement-without-design`) and
   `nfr-has-design-element` (`from: NFR`, `check: nfr-without-design`).
 - The module SHALL list both names, in that order, as the first two entries of `traceability.design_relations`.
-- `to` is non-empty, so a dangling edge never satisfies the relation, and an edge from a document of
-  another kind does not satisfy it either: the relations are `incoming`, so such a source leaves the
-  requirement `uncovered` and yields neither a `kind_mismatch` entry nor a
-  `trace:target-kind-mismatch` finding (quire-rs FR-085-AC-25, FR-086).
+- `to_where` SHALL be `{field: type, values: [part, connection, ADR, governed_asset, integration,
+  data_pipeline, data_contract]}`: the two design elements of this module, a decision record, and the
+  types of modules that build on this one with which a system, a link between systems, a pipeline or a
+  data contract is recorded.
+- `to` names no kind, because Quire reports a `to` kind that no loaded module declares, and a repository
+  may load none of those modules.
+- An edge from a document of any other type, the requirement itself included, leaves the requirement
+  `uncovered`, and the finding names the document and its type. The relations are `incoming`, so it yields
+  neither a `kind_mismatch` entry nor a `trace:target-kind-mismatch` finding (quire-rs FR-085-AC-25,
+  FR-086). A new type of design element counts once this list names it.
+- A dangling edge has no document whose type is in the list, so it never satisfies the relation
+  (quire-rs FR-058).
 - A design element may realize a single acceptance criterion by authoring the edge directly to the
   criterion's own id (no `#fragment`); the join attributes it to the owning requirement and lists the
   criterion id in `realized_criteria` (quire-rs FR-086, FR-058 CR-417). The precondition is a trace
   target named by an `obligations:` source, which mints the criterion ids; in the installed modules
   only spec-artifacts-process declares one. Without it the edge stays dangling and the requirement is
   a gap, so this module declares no such source and relies on the module that does.
-- In a corpus where no loaded module declares a kind a relation names (`FR`, `NFR` or `ADR`) and no
+- In a corpus where no loaded module declares the kind a relation is `from` (`FR` or `NFR`) and no
   document of that kind exists, each relation SHALL report `trace:undeclared-relation-vocabulary`
   naming that kind (quire-rs FR-058-AC-11). This is the intended outcome: the declaration is live
   only where its kinds exist (either a declaring module or a document of the kind keeps it live,
@@ -89,12 +97,14 @@ that realize it and a gap when there are none. The engine knows no name below; t
 | FR-010-AC-3 | The manifest declares the two design relations `fr-has-design-element` and `nfr-has-design-element` with the fields stated above, and the first two entries of `design_relations` are those names in that order. The criterion pins no complete list and no count of `required_relations` or of `design_relations`: it holds for any other relation the module declares, so a test of it is a prefix check on `design_relations` and a membership check on `required_relations`, and the module loads under quire-rs without error. | Test |
 | FR-010-AC-4 | Over a fixture corpus, `quire relations --json` (and `quire relations --design --json`, which reports the same rows where the CLI release has it) reports an `FR` with a realizing part as `covered` with that part's id and archetype `part`, and an `FR` with none as `uncovered`. | Test |
 | FR-010-AC-5 | A requirement that authors `requirement_realized_by` toward a connection is `covered` with that connection in the same run, and a pair authored both ways yields one element. | Test |
-| FR-010-AC-6 | An `NFR` realized by an `ADR` is `covered` with the ADR's id and archetype; the same edge authored by a document of an archetype outside `to` leaves the `NFR` `uncovered`, with no `kind_mismatch` entry and no `trace:target-kind-mismatch` finding. | Test |
+| FR-010-AC-6 | An `NFR` realized by an `ADR` is `covered` with the ADR's id and archetype; the same edge authored by a document of a type outside `to_where` leaves the `NFR` `uncovered`, with no `kind_mismatch` entry and no `trace:target-kind-mismatch` finding. | Test |
 | FR-010-AC-7 | With the architecture repository and the requirements repository loaded as two members through `--repo`, an `FR` in one is `covered` by a part in the other; with the part's repository not loaded, an edge the part authors is not in the corpus and the `FR` is `uncovered` with no `dangling` entry, while an `FR` that authors `requirement_realized_by` toward the unloaded repository is `uncovered` with the reference in `dangling` as authored. | Test |
 | FR-010-AC-8 | The `trace:requirement-without-design` and `trace:nfr-without-design` findings are advisory: a corpus whose only faults are those findings stays valid, and mapping a key `off` drops it. | Test |
-| FR-010-AC-9 | Loading the module where no loaded module declares kind `ADR` and the corpus has no document of kind `ADR` yields `trace:undeclared-relation-vocabulary` for each relation naming it and no other finding for that cause, advisory under both postures. | Test |
+| FR-010-AC-9 | Loading the module where no loaded module declares kind `FR` or `NFR` and the corpus has no document of that kind yields `trace:undeclared-relation-vocabulary` for each relation naming it and no other finding for that cause, advisory under both postures. | Test |
 | FR-010-AC-10 | With a trace target named by an `obligations:` source minting the criterion ids of an `FR`, a part whose edge targets one of them makes that `FR` `covered` with the part in `linked` and, in the `--design` join, the id in `realized_criteria`; without such a source the `FR` is `uncovered` with no `dangling` entry, and the part's edge stays an FR-026 dangling reference. | Test |
 | FR-010-AC-11 | A part authoring `realizes_requirement` toward an id no document has fails `quire validate --okf --strict` with `dangling-reference` naming the file and the id, and a part authoring it toward a `part` fails with `disallowed-edge-target` naming the source and target; a corpus of well-formed edges draws neither. | Test |
+| FR-010-AC-12 | An `FR` that only a record of another module's type realizes, where `to_where` names that type, is `covered` with that record's id and archetype and raises no `requirement-without-design`; with that module not loaded, the relations report no undeclared kind. | Test |
+| FR-010-AC-13 | An `FR` that realizes itself, and one that only a record of a type outside `to_where` realizes, are each `uncovered` and reported as `requirement-without-design`, also where that type lists the verb in its `allowed_links`. | Test |
 
 ## Constraints
 

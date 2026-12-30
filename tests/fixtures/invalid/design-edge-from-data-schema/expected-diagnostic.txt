@@ -1,3 +1,4 @@
 edge type 'realizes_requirement' on 'order_schema'
 [disallowed-edge-type]
-nothing reaches 'FR-009' by 'realizes_requirement' from any part/connection/ADR
+nothing reaches 'FR-009' by 'realizes_requirement' from any document
+`type` of the other end must be 'part'/'connection'/'ADR'/'governed_asset'/'integration'/'data_pipeline'/'data_contract' (`to_where`), rejected: 'order_schema' ('data_schema')

@@ -154,16 +154,21 @@ traceability:
     direction: outgoing
     check: mapping-without-reclassification
     record_keys: [status, owner, rationale, evidence]
+  # FR-010: a design element can be a record of a module that builds on this one,
+  # so `to` names no kind, which Quire would report where that module is not
+  # loaded. `to_where` lists the types that count (quire-rs FR-058).
   - name: fr-has-design-element
     from: FR
     edges: [realizes_requirement]
-    to: [part, connection, ADR]
+    to: []
+    to_where: &a_design_element {field: type, values: [part, connection, ADR, governed_asset, integration, data_pipeline, data_contract]}
     direction: incoming
     check: requirement-without-design
   - name: nfr-has-design-element
     from: NFR
     edges: [realizes_requirement]
-    to: [part, connection, ADR]
+    to: []
+    to_where: *a_design_element
     direction: incoming
     check: nfr-without-design
   # FR-016: a requirement a control is linked to (`satisfies` from the requirement,
