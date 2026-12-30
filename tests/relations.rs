@@ -991,17 +991,37 @@ fn an_edge_from_outside_the_design_kinds_leaves_a_gap_without_a_kind_mismatch() 
     assert_eq!(gap["kind_mismatch"], json!([]));
 }
 
+/// A record under `design/` that realizes `requirement`.
+fn realizing(id: &str, kind: &str, requirement: &str) -> String {
+    format!(
+        "---\nid: {id}\ntitle: \"{id}\"\ntype: {kind}\nobject: {kind}\nrelationships:\n  - target: \"ix://example-org/example-kb/{requirement}\"\n    type: \"realizes_requirement\"\n---\n# {id}\n"
+    )
+}
+
 /// The module under `tests/fixtures/modules/design-kinds` stands in for a module
 /// that builds on this one.
 #[test]
-#[trace("FR-010-AC-9", "FR-010-AC-12")]
-fn a_record_of_another_module_covers_its_requirement() {
+#[trace("FR-010-AC-9", "FR-010-AC-12", "FR-010-AC-13")]
+fn only_a_record_of_a_design_type_covers_its_requirement() {
     let corpus = variant("other-module", &[]);
     add(&corpus, "functional/FR-009.md", &unlinked_fr("FR-009"));
+    add(&corpus, "functional/FR-018.md", &unlinked_fr("FR-018"));
+    let itself = unlinked_fr("FR-019").replacen(
+        "type: FR\n",
+        "type: FR\nrelationships:\n  - target: \"ix://example-org/example-kb/FR-019\"\n    type: \"realizes_requirement\"\n",
+        1,
+    );
+    assert!(itself.contains("realizes_requirement"));
+    add(&corpus, "functional/FR-019.md", &itself);
     add(
         &corpus,
         "design/billing.md",
-        "---\nid: billing\ntitle: \"Billing\"\ntype: test_system\nobject: test_system\nrelationships:\n  - target: \"ix://example-org/example-kb/FR-009\"\n    type: \"realizes_requirement\"\n---\n# Billing\n",
+        &realizing("billing", "governed_asset", "FR-009"),
+    );
+    add(
+        &corpus,
+        "design/keep_scores.md",
+        &realizing("keep_scores", "test_policy", "FR-018"),
     );
     let module = fixtures()
         .join("modules/design-kinds")
@@ -1013,35 +1033,29 @@ fn a_record_of_another_module_covers_its_requirement() {
     let refused = findings(&corpus, &extra, "disallowed-edge-type");
     let undeclared = findings(&corpus, &[], "undeclared-relation-vocabulary");
     let _ = fs::remove_dir_all(&corpus);
-    let covered = row(&report, "fr-has-design-element", "FR-009");
+    let relation = "fr-has-design-element";
+    let covered = row(&report, relation, "FR-009");
     assert_eq!(covered["state"], json!("covered"));
-    assert_eq!(linked(covered), one("billing", "test_system"));
-    assert!(reported.is_empty(), "{reported:?}");
-    assert!(refused.is_empty(), "{refused:?}");
+    assert_eq!(linked(covered), one("billing", "governed_asset"));
+    for id in ["FR-018", "FR-019"] {
+        let gap = row(&report, relation, id);
+        assert_eq!(gap["state"], json!("uncovered"), "{gap}");
+        assert_eq!(gap["linked"], json!([]), "{gap}");
+    }
+    assert_eq!(reported.len(), 2, "{reported:?}");
+    for rejected in [
+        "rejected: 'keep_scores' ('test_policy')",
+        "rejected: 'FR-019' ('FR')",
+    ] {
+        assert!(
+            reported.iter().any(|line| line.contains(rejected)),
+            "{reported:?}"
+        );
+    }
+    for id in ["billing", "keep_scores"] {
+        assert!(!refused.iter().any(|line| line.contains(id)), "{refused:?}");
+    }
     assert!(undeclared.is_empty(), "{undeclared:?}");
-}
-
-/// The endpoint test names each type of the module but the two design elements.
-#[test]
-#[trace("FR-010-AC-13")]
-fn the_design_relations_keep_out_every_other_type_of_the_module() {
-    let manifest = fs::read_to_string(root().join("spec_objects_architecture/manifest.yaml"))
-        .expect("manifest.yaml");
-    let (_, rest) = manifest.split_once("  exports:\n").expect("exports");
-    let exported: BTreeSet<&str> = rest
-        .lines()
-        .map_while(|line| line.strip_prefix("  - "))
-        .filter(|name| !["part", "connection"].contains(name))
-        .collect();
-    let (_, rest) = manifest
-        .split_once("none_of: &not_a_design_element [")
-        .expect("endpoint test");
-    let (list, _) = rest.split_once(']').expect("list end");
-    assert_eq!(list.split(", ").collect::<BTreeSet<_>>(), exported);
-    assert_eq!(
-        manifest.matches("none_of: *not_a_design_element").count(),
-        1
-    );
 }
 
 /// Implements: FR-010-AC-10.

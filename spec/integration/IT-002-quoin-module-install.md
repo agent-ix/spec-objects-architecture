@@ -29,7 +29,7 @@ restore any prior architecture entry.
 
 The Quoin 0.40.1 installer rejects FR-103 declarations with `QM026`.
 This procedure is pending installer support. Direct validation and lineage
-queries use Quire CLI 0.60.0 with engine 0.73.1 and explicit module roots.
+queries use Quire CLI 0.58.0 with engine 0.72.0 and explicit module roots.
 [PLAT-2488](https://linear.app/agent-ix/issue/plat-2488)
 
 ## Inputs

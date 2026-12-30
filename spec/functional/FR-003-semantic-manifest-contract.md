@@ -71,7 +71,7 @@ schemas when it loads the module directory.
 
 ## Dependencies
 
-- Quire CLI 0.60.0 with engine 0.73.1 loads the FR-103 path declarations and the endpoint tests of [FR-010](./FR-010-design-realization-edge.md) through explicit module roots. Quoin installer support for those declarations is tracked in [PLAT-2488](https://linear.app/agent-ix/issue/plat-2488).
+- Quire CLI 0.58.0 with engine 0.72.0 loads the FR-103 path declarations through explicit module roots. Quoin installer support for those declarations is tracked in [PLAT-2488](https://linear.app/agent-ix/issue/plat-2488).
 - The upstream test `filament_snapshot_reference_form_is_refused` exercises both snapshot input forms. This module checks that its manifest supplies schema references.
 - **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-002](./FR-002-emitted-json-schemas.md); quoin FR-070/FR-073 (`ix://agent-ix/quoin/FR-070`, `ix://agent-ix/quoin/FR-073`); quire-rs FR-069 (`ix://agent-ix/quire-rs/FR-069`)
 - **Downstream**: [FR-005](./FR-005-executable-skeletons.md), [FR-006](./FR-006-architecture-lowerings.md), [IT-002](../integration/IT-002-quoin-module-install.md)

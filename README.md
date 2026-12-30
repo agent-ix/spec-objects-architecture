@@ -9,7 +9,7 @@ lineage. Quire validates the declarations and queries their relationships.
 
 ## Installing quire-cli
 
-Install Quire CLI 0.60.0 or later for the declarations in this module.
+Install Quire CLI 0.58.0 or later for the path declarations in this module.
 
 ```bash
 npm install -g @agent-ix/quire-cli

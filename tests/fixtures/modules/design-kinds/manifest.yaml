@@ -1,8 +1,13 @@
 manifest_version: 1.0.0
 name: spec-objects-architecture-test-design-kinds
 version: 0.1.0
-description: 'Test-only stand-in for a type of another module that realizes a requirement. Never packed.'
+description: 'Test-only stand-in for the types of another module that realize a requirement. Never packed.'
 object_types:
-- name: test_system
+# The design relations name this type.
+- name: governed_asset
+  allowed_links:
+    realizes_requirement: [FR, NFR]
+# They do not name this one.
+- name: test_policy
   allowed_links:
     realizes_requirement: [FR, NFR]

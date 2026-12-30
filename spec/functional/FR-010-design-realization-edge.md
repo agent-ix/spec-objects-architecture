@@ -34,7 +34,6 @@ that realize it and a gap when there are none. The engine knows no name below; t
 
 - quire-rs [FR-058](ix://agent-ix/quire-rs/spec/functional/FR-058) `required_relations`,
   quire-rs [FR-041](ix://agent-ix/quire-rs/spec/functional/FR-041) inverse labels and quire-rs FR-086 `design_relations`.
-- quire-rs [FR-105](ix://agent-ix/quire-rs/spec/functional/FR-105) `to_require` endpoint tests.
 - The `part` and `connection` object types of [FR-007](./FR-007-systems-model-kinds.md).
 - The requirement archetypes `FR` and `NFR` and the `ADR` archetype, declared by other modules.
 
@@ -56,19 +55,22 @@ that realize it and a gap when there are none. The engine knows no name below; t
   element authors `realizes_requirement` toward a requirement, and a requirement may author
   `requirement_realized_by` toward the element without editing it (quire-rs FR-041).
 - The module SHALL declare these relations, each `direction: incoming`, `edges: [realizes_requirement]`,
-  `to: []` and one `to_require` test, with distinct `name` and `check` tokens:
+  `to: []` and the `to_where` below, with distinct `name` and `check` tokens:
   `fr-has-design-element` (`from: FR`, `check: requirement-without-design`) and
   `nfr-has-design-element` (`from: NFR`, `check: nfr-without-design`).
 - The module SHALL list both names, in that order, as the first two entries of `traceability.design_relations`.
-- `to` names no kind, because a design element can be a record of a module that builds on this one, such
-  as a system or a data pipeline, and Quire reports a `to` kind that no loaded module declares. A kind
-  is a design element when its own module lists `realizes_requirement` in its `allowed_links`. An edge
-  from any other kind is reported as `disallowed-edge-type`.
-- The `to_require` test SHALL be `{field: type, none_of: [...]}` with every object type of this module
-  except `part` and `connection`. An edge from one of those types leaves the requirement `uncovered`, and
-  the finding names the document and its type. The relations are `incoming`, so it yields neither a
-  `kind_mismatch` entry nor a `trace:target-kind-mismatch` finding (quire-rs FR-085-AC-25, FR-086).
-- A dangling edge passes no `to_require` test (quire-rs FR-105), so it never satisfies the relation.
+- `to_where` SHALL be `{field: type, values: [part, connection, ADR, governed_asset, integration,
+  data_pipeline, data_contract]}`: the two design elements of this module, a decision record, and the
+  types of modules that build on this one with which a system, a link between systems, a pipeline or a
+  data contract is recorded.
+- `to` names no kind, because Quire reports a `to` kind that no loaded module declares, and a repository
+  may load none of those modules.
+- An edge from a document of any other type, the requirement itself included, leaves the requirement
+  `uncovered`, and the finding names the document and its type. The relations are `incoming`, so it yields
+  neither a `kind_mismatch` entry nor a `trace:target-kind-mismatch` finding (quire-rs FR-085-AC-25,
+  FR-086). A new type of design element counts once this list names it.
+- A dangling edge has no document whose type is in the list, so it never satisfies the relation
+  (quire-rs FR-058).
 - A design element may realize a single acceptance criterion by authoring the edge directly to the
   criterion's own id (no `#fragment`); the join attributes it to the owning requirement and lists the
   criterion id in `realized_criteria` (quire-rs FR-086, FR-058 CR-417). The precondition is a trace
@@ -95,14 +97,14 @@ that realize it and a gap when there are none. The engine knows no name below; t
 | FR-010-AC-3 | The manifest declares the two design relations `fr-has-design-element` and `nfr-has-design-element` with the fields stated above, and the first two entries of `design_relations` are those names in that order. The criterion pins no complete list and no count of `required_relations` or of `design_relations`: it holds for any other relation the module declares, so a test of it is a prefix check on `design_relations` and a membership check on `required_relations`, and the module loads under quire-rs without error. | Test |
 | FR-010-AC-4 | Over a fixture corpus, `quire relations --json` (and `quire relations --design --json`, which reports the same rows where the CLI release has it) reports an `FR` with a realizing part as `covered` with that part's id and archetype `part`, and an `FR` with none as `uncovered`. | Test |
 | FR-010-AC-5 | A requirement that authors `requirement_realized_by` toward a connection is `covered` with that connection in the same run, and a pair authored both ways yields one element. | Test |
-| FR-010-AC-6 | An `NFR` realized by an `ADR` is `covered` with the ADR's id and archetype; the same edge authored by a document of another type of this module leaves the `NFR` `uncovered`, with no `kind_mismatch` entry and no `trace:target-kind-mismatch` finding. | Test |
+| FR-010-AC-6 | An `NFR` realized by an `ADR` is `covered` with the ADR's id and archetype; the same edge authored by a document of a type outside `to_where` leaves the `NFR` `uncovered`, with no `kind_mismatch` entry and no `trace:target-kind-mismatch` finding. | Test |
 | FR-010-AC-7 | With the architecture repository and the requirements repository loaded as two members through `--repo`, an `FR` in one is `covered` by a part in the other; with the part's repository not loaded, an edge the part authors is not in the corpus and the `FR` is `uncovered` with no `dangling` entry, while an `FR` that authors `requirement_realized_by` toward the unloaded repository is `uncovered` with the reference in `dangling` as authored. | Test |
 | FR-010-AC-8 | The `trace:requirement-without-design` and `trace:nfr-without-design` findings are advisory: a corpus whose only faults are those findings stays valid, and mapping a key `off` drops it. | Test |
 | FR-010-AC-9 | Loading the module where no loaded module declares kind `FR` or `NFR` and the corpus has no document of that kind yields `trace:undeclared-relation-vocabulary` for each relation naming it and no other finding for that cause, advisory under both postures. | Test |
 | FR-010-AC-10 | With a trace target named by an `obligations:` source minting the criterion ids of an `FR`, a part whose edge targets one of them makes that `FR` `covered` with the part in `linked` and, in the `--design` join, the id in `realized_criteria`; without such a source the `FR` is `uncovered` with no `dangling` entry, and the part's edge stays an FR-026 dangling reference. | Test |
 | FR-010-AC-11 | A part authoring `realizes_requirement` toward an id no document has fails `quire validate --okf --strict` with `dangling-reference` naming the file and the id, and a part authoring it toward a `part` fails with `disallowed-edge-target` naming the source and target; a corpus of well-formed edges draws neither. | Test |
-| FR-010-AC-12 | An `FR` that only a record of another module's type realizes, where that type lists the verb in its `allowed_links`, is `covered` with that record's id and archetype and raises no `requirement-without-design`; with that module not loaded, the relations report no undeclared kind. | Test |
-| FR-010-AC-13 | The `none_of` list of both relations is the exported object types of the manifest without `part` and `connection`. | Test |
+| FR-010-AC-12 | An `FR` that only a record of another module's type realizes, where `to_where` names that type, is `covered` with that record's id and archetype and raises no `requirement-without-design`; with that module not loaded, the relations report no undeclared kind. | Test |
+| FR-010-AC-13 | An `FR` that realizes itself, and one that only a record of a type outside `to_where` realizes, are each `uncovered` and reported as `requirement-without-design`, also where that type lists the verb in its `allowed_links`. | Test |
 
 ## Constraints
 
@@ -112,5 +114,5 @@ that realize it and a gap when there are none. The engine knows no name below; t
 
 ## Dependencies
 
-- **Upstream**: quire-rs [FR-086](ix://agent-ix/quire-rs/spec/functional/FR-086), [FR-058](ix://agent-ix/quire-rs/spec/functional/FR-058), [FR-041](ix://agent-ix/quire-rs/spec/functional/FR-041), [FR-085](ix://agent-ix/quire-rs/spec/functional/FR-085); quire-rs [FR-084](ix://agent-ix/quire-rs/spec/functional/FR-084), [FR-105](ix://agent-ix/quire-rs/spec/functional/FR-105) (Quire CLI 0.60.0); quire-cli [FR-041](ix://agent-ix/quire-cli/spec/functional/FR-041); [FR-007](./FR-007-systems-model-kinds.md)
+- **Upstream**: quire-rs [FR-086](ix://agent-ix/quire-rs/spec/functional/FR-086), [FR-058](ix://agent-ix/quire-rs/spec/functional/FR-058), [FR-041](ix://agent-ix/quire-rs/spec/functional/FR-041), [FR-085](ix://agent-ix/quire-rs/spec/functional/FR-085); quire-rs [FR-084](ix://agent-ix/quire-rs/spec/functional/FR-084); quire-cli [FR-041](ix://agent-ix/quire-cli/spec/functional/FR-041); [FR-007](./FR-007-systems-model-kinds.md)
 - **Downstream**: the matrix design column (PLAT-1529); [FR-016](./FR-016-segregation-design-relation.md), which appends the segregation design relations
